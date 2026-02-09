@@ -1,7 +1,11 @@
 package scratch.model;
 
-public class Catalog extends AbstractActionsList{
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
+public class Catalog {
+
+     private static ObservableList<Action> actions = FXCollections.observableArrayList();
 
 
     Catalog(){
@@ -18,7 +22,16 @@ public class Catalog extends AbstractActionsList{
         actions.add(penDown);
     }
 
-//    private static ObservableList<Action> actions = FXCollections.observableArrayList(
+    public static ObservableList<Action> getActions() {
+        return actions;
+    }
+
+    public static Action getAction(int idx) {
+
+        return (idx >= 0 && idx < actions.size()) ? actions.get(idx) : null;
+    }
+
+    //    private static ObservableList<Action> actions = FXCollections.observableArrayList(
 //            new Action(),
 //            new Action(),
 //            new Action(),
