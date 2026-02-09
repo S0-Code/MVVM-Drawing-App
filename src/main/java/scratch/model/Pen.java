@@ -2,7 +2,7 @@ package scratch.model;
 
 public class Pen {
     private Point position = new Point(0,0);
-    private int direction = 0;
+    private double direction = 0;
 
     public Point getPosition() {
         return position;
@@ -12,23 +12,25 @@ public class Pen {
         this.position = position;
     }
 
-    public int getDirection() {
+    public double getDirection() {
         return direction;
     }
 
-    public void setDirection(int direction) {
+    public void setDirection(double direction) {
         this.direction = direction;
     }
 
     public void moveForward(int distance) {
-        setPosition(new Point());
+        double newX = position.getX() + distance * Math.cos(direction);
+        double newY = position.getY() + distance * Math.sin(direction);
+        setPosition(new Point(newX, newY));
     }
 
-    public void turnLeft(int angle) {
+    public void turnLeft(double angle) {
         setDirection(direction - angle);
     }
 
-    public void turnRight(int angle) {
+    public void turnRight(double angle) {
         setDirection(direction + angle);
     }
 
