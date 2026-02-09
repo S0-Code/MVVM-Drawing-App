@@ -7,9 +7,13 @@ public class MoveForwardAction extends AbstractActionWithParameter{
         super(pen);
 
     }
+    @Override
+    public void setValue(int value) {
+
+    }
 
     @Override
     public void execute() {
-
+        pen.moveForward(distance);
     }
 }

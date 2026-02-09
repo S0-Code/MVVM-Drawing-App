@@ -1,14 +1,18 @@
 package scratch.model;
 
 public abstract class AbstractActionWithParameter extends AbstractAction{
-    int value;
+    private int value;
 
     public AbstractActionWithParameter(Pen pen) {
         super(pen);
     }
 
-    void setValue(int value){
+    public void setValue(int value) {
+        this.value = value;
+    };
 
+    public int getValue() {
+        return value;
     }
 
     @Override
