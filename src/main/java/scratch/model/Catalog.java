@@ -1,20 +1,20 @@
 package scratch.model;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-
 public class Catalog extends AbstractActionsList{
 
+
+
     Catalog(){
-        Action moveForward = new moveForwardAction();
+        Pen pen = new Pen();
+        Action moveForward = new MoveForwardAction(pen);
         actions.add(moveForward);
-        Action turnLeft = new turnLeftAction();
+        Action turnLeft = new TurnLeftAction(pen);
         actions.add(turnLeft);
-        Action turnRight = new turnRightAction();
+        Action turnRight = new TurnRightAction(pen);
         actions.add(turnRight);
-        Action penUp = new penUpAction();
+        Action penUp = new PenUpAction(pen);
         actions.add(penUp);
-        Action penDown = new penDownAction();
+        Action penDown = new PenDownAction(pen);
         actions.add(penDown);
     }
 
