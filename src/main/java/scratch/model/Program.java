@@ -44,7 +44,7 @@ public class Program {
         }
     }
 
-    public void clear() {
+    public void clearActions() {
         choosenActions.clear();
     }
 
@@ -54,11 +54,15 @@ public class Program {
         currentIndex++;
     }
 
-    public void load() {
-
+    public void loadActions() {
+        currentIndex = 0;
     }
 
     public void execute() {
-        currentIndex = 0;
+        next();
+    }
+
+    public int nbChoosenActions() {
+        return choosenActions.size();
     }
 }
