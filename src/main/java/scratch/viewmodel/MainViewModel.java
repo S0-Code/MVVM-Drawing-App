@@ -39,6 +39,10 @@ public class MainViewModel {
         return catalogIndex.greaterThanOrEqualTo(0);
     }
 
+    public BooleanBinding canLoad() {
+        return Bindings.isEmpty(getChoosenActions()).not().and(choosenIndex.isEqualTo(-1));
+    }
+
     private int getChoosenIndex() {
         return choosenIndex.get();
     }

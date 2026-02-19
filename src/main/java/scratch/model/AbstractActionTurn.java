@@ -1,9 +1,10 @@
 package scratch.model;
 
-public class AbstractActionTurn extends AbstractActionWithParameter{
+public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
 
     public AbstractActionTurn(Pen pen) {
         super(pen);
+        setValue(90);
     }
 
     @Override
@@ -12,6 +13,9 @@ public class AbstractActionTurn extends AbstractActionWithParameter{
         //Donc ne pas vérifier ici dans le setter
         if (value >=1 && value <= 180 )
             super.setValue(value);
-        throw new RuntimeException("La valeur doit être comprise entre 1 et 180.");
+        else {
+            throw new RuntimeException("La valeur doit être comprise entre 1 et 180.");
+        }
+
     }
 }

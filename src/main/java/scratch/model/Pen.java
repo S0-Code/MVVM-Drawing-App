@@ -10,9 +10,6 @@ public class Pen {
     private Boolean penIsDown = true;
     private BooleanProperty hasMoved = new SimpleBooleanProperty(false);
 
-    public Pen() {
-
-    }
 
     public Point getPosition() {
         return position;

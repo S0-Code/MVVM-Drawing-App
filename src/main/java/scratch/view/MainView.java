@@ -75,8 +75,44 @@ public class MainView extends BorderPane {
     }
 
     private void loadData() {
-        catalog.setItems(mainViewModel.getMovies());
-        choosenMovies.setItems(mainViewModel.getChoosenMovies());
+        catalog.setItems(mainViewModel.getCatalogActions());
+        choosenActions.setItems(mainViewModel.getChoosenActions());
+    }
+
+    private void configActions() {
+        addButton.setOnAction(e -> mainViewModel.addAction());
+        removeButton.setOnAction(e -> mainViewModel.removeAction());
+        upButton.setOnAction(e -> mainViewModel.upAction());
+        downButton.setOnAction(e -> mainViewModel.downAction());
+        clearButton.setOnAction(e -> mainViewModel.clearActions());
+        duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
+        loadButton.setOnAction(e -> mainViewModel.loadActions());
+        this.catalog.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                mainViewModel.addAction();
+            }
+        });
+    }
+
+    private void configButtonsDisabling() {
+        removeButton.disableProperty().bind(mainViewModel.canRemove().not());
+        upButton.disableProperty().bind(mainViewModel.canUp().not());
+        downButton.disableProperty().bind(mainViewModel.canDown().not());
+        addButton.disableProperty().bind(mainViewModel.canAdd().not());
+        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
+    }
+
+    private void configSelectionModels() {
+        this.catalog.getSelectionModel().selectedIndexProperty()
+                .addListener((observable, oldValue, newValue) -> {
+                    this.mainViewModel.catalogIndexProperty().setValue(newValue.intValue());
+                });
+        this.choosenActions.getSelectionModel().selectedIndexProperty().addListener((observable, oldValue, newValue) -> {
+            this.mainViewModel.choosenIndexProperty().setValue(newValue.intValue());
+        });
+        this.mainViewModel.choosenIndexProperty().addListener((observable, oldValue, newValue) -> {
+            this.choosenActions.getSelectionModel().select(newValue.intValue());
+        });
     }
 
     private void beautify() {

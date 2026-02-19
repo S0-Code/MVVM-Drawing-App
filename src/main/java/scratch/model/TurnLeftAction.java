@@ -1,9 +1,10 @@
 package scratch.model;
 
 public class TurnLeftAction extends AbstractActionTurn {
+    private String name = "Tourner à gauche de ";
     public TurnLeftAction(Pen pen) {
         super(pen);
-        setValue(90);
+        setName("Tourner à gauche de ");
     }
 
     @Override

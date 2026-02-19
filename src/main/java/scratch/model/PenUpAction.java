@@ -3,7 +3,8 @@ package scratch.model;
 public class PenUpAction extends AbstractActionWithoutParameter{
 
     public PenUpAction(Pen pen) {
-        super();
+        super(pen);
+        setName("Lever stylo");
     }
 
     @Override
