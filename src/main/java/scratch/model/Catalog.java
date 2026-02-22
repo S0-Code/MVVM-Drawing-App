@@ -1,0 +1,27 @@
+package scratch.model;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+public class Catalog {
+    private static Pen pen = new Pen();
+
+     private static ObservableList<Action> actions = FXCollections.observableArrayList(
+             new MoveForwardAction(pen),
+             new TurnLeftAction(pen),
+             new TurnRightAction(pen),
+             new PenUpAction(pen),
+             new PenDownAction(pen)
+     );
+
+
+    public static ObservableList<Action> getActions() {
+        return FXCollections.unmodifiableObservableList(actions);
+    }
+
+    public static Action getAction(int idx) {
+
+        return (idx >= 0 && idx < actions.size()) ? actions.get(idx) : null;
+    }
+
+}

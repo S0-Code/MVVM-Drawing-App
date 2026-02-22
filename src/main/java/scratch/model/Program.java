@@ -1,0 +1,68 @@
+package scratch.model;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+public class Program {
+    private int currentIndex = 0;
+
+    private ObservableList<Action> choosenActions = FXCollections.observableArrayList();
+
+    public ObservableList<Action> getchoosenActions() {
+        return FXCollections.unmodifiableObservableList(choosenActions);
+    }
+
+    public void addAction(int index) {
+        Action action = Catalog.getAction(index);
+        if (action != null) {
+            choosenActions.add(action);
+        }
+    }
+
+    public void upAction(int index) {
+        if (index > 0 && index < choosenActions.size()) {
+            Action action = choosenActions.set(index, choosenActions.get(index - 1));
+            choosenActions.set(index - 1, action);
+        }
+    }
+
+    public void downAction(int index) {
+        if (index >= 0 && index < choosenActions.size() -1) {
+            Action action = choosenActions.set(index, choosenActions.get(index + 1));
+            choosenActions.set(index + 1, action);
+        }
+    }
+
+    public void duplicateAction(int index) {
+        Action action = choosenActions.get(index);
+        choosenActions.add(action);
+    }
+
+    public void removeAction(int index) {
+        if (index >= 0 && index < choosenActions.size()) {
+            choosenActions.remove(index);
+        }
+    }
+
+    public void clearActions() {
+        choosenActions.clear();
+    }
+
+    public void next() {
+        Action action = choosenActions.get(currentIndex);
+        action.execute();
+        currentIndex++;
+    }
+
+    public void loadActions() {
+        currentIndex = 0;
+    }
+
+    public void execute() {
+        next();
+    }
+
+    public int nbChoosenActions() {
+        return choosenActions.size();
+    }
+}

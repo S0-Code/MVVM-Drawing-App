@@ -1,0 +1,24 @@
+package scratch.model;
+
+public abstract class AbstractAction implements Action{
+    private String name;
+    Pen pen;
+
+    public AbstractAction(Pen pen) {
+        this.pen = pen;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public void execute() {
+
+    }
+
+    @Override
+    public String toString() {
+        return name;
+    }
+}
