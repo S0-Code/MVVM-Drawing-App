@@ -1,12 +1,13 @@
 package scratch.view;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.TitledPane;
+import javafx.scene.layout.*;
 import scratch.model.Action;
 import scratch.viewmodel.MainViewModel;
 
@@ -30,7 +31,12 @@ public class MainView extends BorderPane {
             choosenActionsTitle = new Label("Programme"),
             sheetTitle = new Label("Scène");
 
-    private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10), sheetBox = new VBox(10);
+    private final TitledPane detailPane = new TitledPane();
+
+    private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10);
+
+    private final VBox sheetBox = new VBox(10);
+    private final Canvas canvas = new Canvas(500, 500);
 
     private final HBox buttonBoxMiddle = new HBox(10);
     private final HBox buttonBoxRight = new HBox(10);
@@ -42,8 +48,8 @@ public class MainView extends BorderPane {
         configMiddle();
         configRight();
         this.setLeft(catalogBox);
-        this.setCenter(addButton);
-        this.setRight(choosenActionsBox);
+        this.setCenter(choosenActionsBox);
+        this.setRight(sheetBox);
         loadData();
         configActions();
         configButtonsDisabling();
@@ -56,14 +62,79 @@ public class MainView extends BorderPane {
         catalogBox.getChildren().addAll(catalogTitle, catalog, addButton);
     }
 
+
     private void configMiddle() {
         configButtonsMiddle();
-        choosenActionsBox.getChildren().addAll(choosenActionsTitle, choosenActions, buttonBoxMiddle);
+
+        detailPane.setText("Détail de l'action");
+
+        Label defaultLabel = new Label("(aucune action sélectionnée)");
+        detailPane.setContent(defaultLabel);
+
+        choosenActionsBox.getChildren().addAll(
+                choosenActionsTitle,
+                choosenActions,
+                buttonBoxMiddle,
+                detailPane
+        );
+
+
     }
+
+
 
     private void configRight() {
         configButtonsRight();
-        sheetBox.getChildren().addAll(sheetTitle, buttonBoxRight);
+
+        StackPane canvasContainer = new StackPane(canvas);
+        canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
+        canvasContainer.setPrefSize(100, 100);
+
+        sheetBox.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
+
+        drawGrid();
+    }
+
+    private void drawGrid() {
+        var gc = canvas.getGraphicsContext2D();
+        double width = canvas.getWidth();
+        double height = canvas.getHeight();
+        double step = 50; // Taille d'un carreau
+
+        // Nettoyer le canvas (fond blanc)
+        gc.setFill(javafx.scene.paint.Color.WHITE);
+        gc.fillRect(0, 0, width, height);
+
+        // Paramètres du trait pour la grille
+        gc.setStroke(javafx.scene.paint.Color.rgb(230, 230, 230)); // Gris très clair
+        gc.setLineWidth(1.0);
+
+        // Dessiner les lignes verticales
+        for (double x = 0; x <= width; x += step) {
+            gc.strokeLine(x, 0, x, height);
+        }
+
+        // Dessiner les lignes horizontales
+        for (double y = 0; y <= height; y += step) {
+            gc.strokeLine(0, y, width, y);
+        }
+
+        // Optionnel : Dessiner le curseur (le petit triangle bleu au centre)
+        drawCursor(gc, width / 2, height / 2);
+    }
+
+
+
+    private void drawCursor(javafx.scene.canvas.GraphicsContext gc, double x, double y) {
+        gc.setFill(javafx.scene.paint.Color.DEEPSKYBLUE);
+        gc.setStroke(javafx.scene.paint.Color.BLACK);
+
+        // Dessin d'un petit triangle centré
+        double[] xPoints = {x - 10, x + 10, x};
+        double[] yPoints = {y + 10, y + 10, y - 10};
+
+        gc.fillPolygon(xPoints, yPoints, 3);
+        gc.strokePolygon(xPoints, yPoints, 3);
     }
 
     private void configButtonsMiddle() {
@@ -71,7 +142,9 @@ public class MainView extends BorderPane {
     }
 
     private void configButtonsRight() {
-        buttonBoxMiddle.getChildren().addAll(loadButton, nextButton);
+        buttonBoxRight.getChildren().addAll(loadButton, nextButton);
+        buttonBoxRight.setAlignment(Pos.CENTER);
+        buttonBoxRight.setSpacing(10);
     }
 
     private void loadData() {
@@ -120,6 +193,12 @@ public class MainView extends BorderPane {
         this.choosenActions.setPadding(new Insets(16, 16, 12, 16));
         this.catalogBox.setPadding(new Insets(16, 16, 12, 16));
         this.choosenActionsBox.setPadding(new Insets(16, 16, 12, 16));
+        this.sheetBox.setSpacing(15);
+        this.sheetBox.setPadding(new Insets(10));
+        this.sheetBox.setAlignment(Pos.TOP_CENTER);
+//        this.sheetBox.setPrefWidth(470);
+        this.detailPane.setCollapsible(false);
+        this.detailPane.setPrefHeight(100);
     }
 
 
