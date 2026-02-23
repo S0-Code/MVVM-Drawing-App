@@ -8,15 +8,18 @@ import javafx.collections.ObservableList;
 import scratch.model.Action;
 import scratch.model.Catalog;
 import scratch.model.Program;
+import scratch.model.Sheet;
 
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
 
     private final Program choosenActions;
+    private final Sheet sheet;
 
-    public MainViewModel(Program choosenActions) {
+    public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
+        this.sheet = sheet;
     }
 
     public BooleanBinding canUp() {
@@ -41,6 +44,10 @@ public class MainViewModel {
 
     public BooleanBinding canLoad() {
         return Bindings.isEmpty(getChoosenActions()).not().and(choosenIndex.isEqualTo(-1));
+    }
+
+    public BooleanBinding canReset() {
+        return choosenActions.currentIndexProperty().greaterThan(-1);
     }
 
     private int getChoosenIndex() {
@@ -104,6 +111,13 @@ public class MainViewModel {
         if (choosenActions.nbChoosenActions() > 0) {
             choosenActions.loadActions();
         }
+    }
+
+    public void reset(){
+        //efface le dessin et remet le programme sur la première action
+        this.sheet.reset();
+        this.choosenActions.loadActions();
+
     }
 
     public ObservableList<Action> getCatalogActions() {

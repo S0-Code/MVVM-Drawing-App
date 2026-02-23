@@ -24,7 +24,8 @@ public class MainView extends BorderPane {
             upButton = new Button("Monter"), downButton = new Button("Descendre"),
             clearButton = new Button("Vider tout"),
             loadButton = new Button("Charger"),
-            nextButton = new Button("Suivant");
+            nextButton = new Button("Suivant"),
+            resetButton = new Button("Réinitialiser");
 
     private final Label catalogTitle =
             new Label("Palette d'actions"),
@@ -142,7 +143,7 @@ public class MainView extends BorderPane {
     }
 
     private void configButtonsRight() {
-        buttonBoxRight.getChildren().addAll(loadButton, nextButton);
+        buttonBoxRight.getChildren().addAll(loadButton, nextButton, resetButton);
         buttonBoxRight.setAlignment(Pos.CENTER);
         buttonBoxRight.setSpacing(10);
     }
@@ -160,6 +161,7 @@ public class MainView extends BorderPane {
         clearButton.setOnAction(e -> mainViewModel.clearActions());
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
         loadButton.setOnAction(e -> mainViewModel.loadActions());
+        resetButton.setOnAction(e->mainViewModel.reset());
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -173,6 +175,7 @@ public class MainView extends BorderPane {
         downButton.disableProperty().bind(mainViewModel.canDown().not());
         addButton.disableProperty().bind(mainViewModel.canAdd().not());
         loadButton.disableProperty().bind(mainViewModel.canLoad().not());
+        resetButton.disableProperty().bind(mainViewModel.canReset().not());
     }
 
     private void configSelectionModels() {
