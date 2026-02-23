@@ -36,7 +36,7 @@ public class MainView extends BorderPane {
     private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10);
 
     private final VBox sheetBox = new VBox(10);
-    private final Canvas canvas = new Canvas(600, 600);
+    private final Canvas canvas = new Canvas(500, 500);
 
     private final HBox buttonBoxMiddle = new HBox(10);
     private final HBox buttonBoxRight = new HBox(10);
@@ -88,7 +88,7 @@ public class MainView extends BorderPane {
 
         StackPane canvasContainer = new StackPane(canvas);
         canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        canvasContainer.setPrefSize(450, 450); // Ajuste selon la taille souhaitée
+        canvasContainer.setPrefSize(100, 100);
 
         sheetBox.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
 
@@ -99,7 +99,7 @@ public class MainView extends BorderPane {
         var gc = canvas.getGraphicsContext2D();
         double width = canvas.getWidth();
         double height = canvas.getHeight();
-        double step = 40; // Taille d'un carreau
+        double step = 50; // Taille d'un carreau
 
         // Nettoyer le canvas (fond blanc)
         gc.setFill(javafx.scene.paint.Color.WHITE);
@@ -196,7 +196,7 @@ public class MainView extends BorderPane {
         this.sheetBox.setSpacing(15);
         this.sheetBox.setPadding(new Insets(10));
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
-        this.sheetBox.setPrefWidth(470);
+//        this.sheetBox.setPrefWidth(470);
         this.detailPane.setCollapsible(false);
         this.detailPane.setPrefHeight(100);
     }
