@@ -1,5 +1,6 @@
 package scratch.view;
 
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
@@ -23,9 +24,12 @@ public class MainView extends BorderPane {
             removeButton = new Button("Supprimer"),
             upButton = new Button("Monter"), downButton = new Button("Descendre"),
             clearButton = new Button("Vider tout"),
-            loadButton = new Button("Charger"),
-            nextButton = new Button("Suivant"),
-            resetButton = new Button("Réinitialiser");
+//            loadButton = new Button("Charger"),
+//            nextButton = new Button("Suivant"),
+//            resetButton = new Button("Réinitialiser"),
+//            executeButton = new Button("Exécuter")
+            sheetButton1 = new Button("Charger"), // se transforme en Réinitialiser si index du programme > -1
+            sheetButton2 = new Button("Exécuter"); // se transforme en suivant si index programme > 0
 
     private final Label catalogTitle =
             new Label("Palette d'actions"),
@@ -54,9 +58,12 @@ public class MainView extends BorderPane {
         loadData();
         configActions();
         configButtonsDisabling();
+        configSheetButtonsText();
         configSelectionModels();
         beautify();
     }
+
+
 
 
     private void configLeft() {
@@ -143,7 +150,8 @@ public class MainView extends BorderPane {
     }
 
     private void configButtonsRight() {
-        buttonBoxRight.getChildren().addAll(loadButton, nextButton, resetButton);
+//        buttonBoxRight.getChildren().addAll(loadButton, nextButton, resetButton, executeButton);
+        buttonBoxRight.getChildren().addAll(sheetButton1, sheetButton2);
         buttonBoxRight.setAlignment(Pos.CENTER);
         buttonBoxRight.setSpacing(10);
     }
@@ -160,8 +168,11 @@ public class MainView extends BorderPane {
         downButton.setOnAction(e -> mainViewModel.downAction());
         clearButton.setOnAction(e -> mainViewModel.clearActions());
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
-        loadButton.setOnAction(e -> mainViewModel.loadActions());
-        resetButton.setOnAction(e->mainViewModel.reset());
+//        loadButton.setOnAction(e -> mainViewModel.loadActions());
+//        resetButton.setOnAction(e->mainViewModel.reset());
+//        executeButton.setOnAction(e->mainViewModel.execute());
+        sheetButton1.setOnAction(e->mainViewModel.loadActionsOrReset());
+        sheetButton2.setOnAction(e->mainViewModel.execute());
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -174,8 +185,16 @@ public class MainView extends BorderPane {
         upButton.disableProperty().bind(mainViewModel.canUp().not());
         downButton.disableProperty().bind(mainViewModel.canDown().not());
         addButton.disableProperty().bind(mainViewModel.canAdd().not());
-        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
-        resetButton.disableProperty().bind(mainViewModel.canReset().not());
+//        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
+//        resetButton.disableProperty().bind(mainViewModel.canReset().not());
+//        executeButton.disableProperty().bind(mainViewModel.canExecute().not());
+        sheetButton1.disableProperty().bind(mainViewModel.canLoad().not());
+        sheetButton2.disableProperty().bind(mainViewModel.canExecute().not());
+    }
+
+    private void configSheetButtonsText() {
+        sheetButton1.textProperty().bind(mainViewModel.loadOrReset());
+        sheetButton2.textProperty().bind(mainViewModel.executeOrNext());
     }
 
     private void configSelectionModels() {

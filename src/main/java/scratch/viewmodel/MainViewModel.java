@@ -2,8 +2,9 @@ package scratch.viewmodel;
 
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import scratch.model.Action;
 import scratch.model.Catalog;
@@ -16,11 +17,29 @@ public class MainViewModel {
 
     private final Program choosenActions;
     private final Sheet sheet;
+    private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
+    private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
 
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
+        addListeners();
     }
+
+    private void addListeners() {
+        choosenActions.currentIndexProperty().addListener((obs, oldVal, newVal)-> {
+            if (newVal.intValue() == -1)
+                loadOrReset.setValue("Charger");
+            else {
+                loadOrReset.setValue("Réinitialiser");
+                if (newVal.intValue() == 0)
+                    executeOrNext.setValue("Exécuter");
+                else
+                    executeOrNext.setValue("Suivant");
+            }
+        });
+    }
+
 
     public BooleanBinding canUp() {
         return choosenIndex.greaterThan(0);
@@ -43,10 +62,18 @@ public class MainViewModel {
     }
 
     public BooleanBinding canLoad() {
-        return Bindings.isEmpty(getChoosenActions()).not().and(choosenIndex.isEqualTo(-1));
+        return Bindings.isEmpty(getChoosenActions()).not();
     }
 
-    public BooleanBinding canReset() {
+    public ReadOnlyStringProperty loadOrReset() {
+        return loadOrReset;
+    }
+    public ReadOnlyStringProperty executeOrNext() {
+        return executeOrNext;
+    }
+
+
+    public BooleanBinding canExecute() {
         return choosenActions.currentIndexProperty().greaterThan(-1);
     }
 
@@ -107,17 +134,16 @@ public class MainViewModel {
         }
     }
 
-    public void loadActions(){
+    public void loadActionsOrReset(){
         if (choosenActions.nbChoosenActions() > 0) {
-            choosenActions.loadActions();
+            this.sheet.reset();
+            choosenActions.loadActionsOrReset();
         }
+
     }
 
-    public void reset(){
-        //efface le dessin et remet le programme sur la première action
-        this.sheet.reset();
-        this.choosenActions.loadActions();
-
+    public void execute(){
+        choosenActions.execute();
     }
 
     public ObservableList<Action> getCatalogActions() {
@@ -127,4 +153,6 @@ public class MainViewModel {
     public ObservableList<Action> getChoosenActions() {
         return choosenActions.getchoosenActions();
     }
+
+
 }

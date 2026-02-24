@@ -52,13 +52,16 @@ public class Program {
     }
 
     public void next() {
-        Action action = choosenActions.get(currentIndex.get());
-        action.execute();
-        currentIndex.set(currentIndex.get() +1);;
+        if (currentIndex.get() < choosenActions.size() -1){
+            Action action = choosenActions.get(currentIndex.get());
+            action.execute();
+            currentIndex.set(currentIndex.get() +1);
+        }
+
     }
 
-    public void loadActions() {
-        currentIndex.set(-1);
+    public void loadActionsOrReset() {
+        currentIndex.set(0);
     }
 
     public void execute() {
