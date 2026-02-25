@@ -1,15 +1,14 @@
 package scratch.viewmodel;
 
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.*;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import scratch.model.Action;
-import scratch.model.Catalog;
-import scratch.model.Program;
-import scratch.model.Sheet;
+import scratch.model.*;
 
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
@@ -20,11 +19,14 @@ public class MainViewModel {
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
 
+
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
+
         addListeners();
     }
+
 
     private void addListeners() {
         choosenActions.currentIndexProperty().addListener((obs, oldVal, newVal)-> {
@@ -38,7 +40,10 @@ public class MainViewModel {
                     executeOrNext.setValue("Suivant");
             }
         });
+
+
     }
+
 
 
     public BooleanBinding canUp() {
@@ -153,6 +158,16 @@ public class MainViewModel {
     public ObservableList<Action> getChoosenActions() {
         return choosenActions.getchoosenActions();
     }
+
+    public ObservableList<Line> getLines() {
+        return sheet.getLines();
+    }
+
+   public ReadOnlyObjectProperty<Point> penPositionProperty() {
+        return sheet.penPositionProperty();
+   }
+
+
 
 
 }

@@ -52,7 +52,7 @@ public class Program {
     }
 
     public void next() {
-        if (currentIndex.get() < choosenActions.size() -1){
+        if (currentIndex.get() < choosenActions.size()){
             Action action = choosenActions.get(currentIndex.get());
             action.execute();
             currentIndex.set(currentIndex.get() +1);
