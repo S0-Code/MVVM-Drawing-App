@@ -18,8 +18,8 @@ import scratch.model.Action;
 import scratch.viewmodel.MainViewModel;
 
 public class MainView extends BorderPane {
-    private final int PEN_HEAD_SIZE = 5;
-    private final int PEN_SIZE = 20;
+    private final int PEN_HEAD_SIZE = 2;
+    private final int PEN_SIZE = 15;
     private final MainViewModel mainViewModel;
 
 
@@ -171,12 +171,13 @@ public class MainView extends BorderPane {
                 gc,
                 mainViewModel.penPositionProperty().get().getX(),
                 mainViewModel.penPositionProperty().get().getY(),
-                50);
+                mainViewModel.penAngleProperty().get()
+                );
     }
 
 
 
-    private void drawCursor(GraphicsContext gc, double x, double y, int angle) {
+    private void drawCursor(GraphicsContext gc, double x, double y, double angle) {
         // angle on degrees
         double xP1 = x + PEN_SIZE * Math.sin(Math.toRadians(60)) * Math.cos(Math.toRadians(angle + 90)),
                 yP1 = y - PEN_SIZE * Math.sin(Math.toRadians(60)) * Math.sin(Math.toRadians(angle + 90)),

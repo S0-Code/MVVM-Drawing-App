@@ -2,6 +2,7 @@ package scratch.model;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyDoubleProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -22,8 +23,12 @@ public class Sheet {
         return pen.getPosition();
     }
 
-    public ObjectProperty<Point> penPositionProperty(){
+    public ReadOnlyObjectProperty<Point> penPositionProperty(){
         return pen.positionProperty();
+    }
+
+    public ReadOnlyDoubleProperty penAngleProperty() {
+        return pen.angleProperty();
     }
 
     public void addLine(Line line) {

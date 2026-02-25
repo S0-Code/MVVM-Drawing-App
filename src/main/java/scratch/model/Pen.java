@@ -4,7 +4,7 @@ import javafx.beans.property.*;
 
 public class Pen {
     private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(250, 250));
-    private double angle = 0;
+    private final DoubleProperty angle = new SimpleDoubleProperty(-60);
     private Boolean penIsDown = true;
     private BooleanProperty hasMoved = new SimpleBooleanProperty(false);
 
@@ -21,19 +21,19 @@ public class Pen {
     }
 
     public double getAngle() {
-        return angle;
+        return angle.get();
     }
 
     public void setAngle(double angle) {
-        this.angle = angle;
+        this.angle.set(angle);
     }
 
     public void moveForward(int distance) {
         // angle étant exprimé en degré, on le transforme en radians et on ajoute 90° (Math.PI / 2)
-        double radians = Math.toRadians(angle) + Math.PI / 2;
+        double radians = Math.toRadians(angle.get()) + Math.PI / 2;
         // Par rapport à la position actuelle de la tortue, on calcule alors les différences en X et en Y de la manière suivante :
         double diffX = distance * Math.cos(radians);
-        double diffY = distance * Math.sin(radians);
+        double diffY = -distance * Math.sin(radians);
         double newX = getX() + diffX;
         double newY = getY() + diffY;
         setPosition(new Point(newX, newY));
@@ -43,11 +43,11 @@ public class Pen {
     }
 
     public void turnLeft(double angle) {
-        setAngle(this.angle - angle);
+        setAngle(this.angle.get() - angle);
     }
 
     public void turnRight(double angle) {
-        setAngle(this.angle + angle);
+        setAngle(this.angle.get() + angle);
     }
 
     public void penUp(){
@@ -65,10 +65,11 @@ public class Pen {
     }
 
     public ReadOnlyBooleanProperty hasMovedProperty() {
-
         return hasMoved;
     }
-
+    public ReadOnlyDoubleProperty angleProperty() {
+        return angle;
+    }
     public ObjectProperty<Point> positionProperty() { return position; }
 
 }

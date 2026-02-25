@@ -167,6 +167,12 @@ public class MainViewModel {
         return sheet.penPositionProperty();
    }
 
+    public ReadOnlyDoubleProperty penAngleProperty() {
+        return sheet.penAngleProperty();
+    }
+
+
+
 
 
 
