@@ -10,4 +10,12 @@ public class Line {
     }
 
 
+    public double[] getCoordinates() {
+        double[] coordinates =  {
+                departPoint.getX(),
+                departPoint.getY(),
+                destPoint.getX() ,
+                destPoint.getY()};
+        return coordinates;
+    }
 }
