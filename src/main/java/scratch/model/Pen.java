@@ -4,9 +4,8 @@ import javafx.beans.property.*;
 
 public class Pen {
     private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(250, 250));
-    private final DoubleProperty angle = new SimpleDoubleProperty(-60);
+    private final DoubleProperty angle = new SimpleDoubleProperty(0);
     private Boolean penIsDown = true;
-    private BooleanProperty hasMoved = new SimpleBooleanProperty(false);
 
 
     public Point getPosition() {
@@ -15,6 +14,10 @@ public class Pen {
 
     public double getX() { return getPosition().getX(); }
     public double getY() { return getPosition().getY(); }
+
+    public Boolean getPenIsDown() {
+        return penIsDown;
+    }
 
     public void setPosition(Point position) {
         this.position.set(position);
@@ -39,7 +42,7 @@ public class Pen {
         setPosition(new Point(newX, newY));
         System.out.println("move forward executed. new position : " + position.toString());
 
-        hasMoved.set(true);
+
     }
 
     public void turnLeft(double angle) {
@@ -64,9 +67,7 @@ public class Pen {
         penIsDown = true;
     }
 
-    public ReadOnlyBooleanProperty hasMovedProperty() {
-        return hasMoved;
-    }
+
     public ReadOnlyDoubleProperty angleProperty() {
         return angle;
     }

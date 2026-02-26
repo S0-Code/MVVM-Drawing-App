@@ -8,14 +8,15 @@ import javafx.collections.ObservableList;
 
 
 public class Sheet {
-    private Pen pen;
-    private ObservableList<Line> lines = FXCollections.observableArrayList();
+    private final Pen pen;
+    private final ObservableList<Line> lines = FXCollections.observableArrayList();
 
     public Sheet(Pen pen) {
         this.pen = pen;
         pen.positionProperty().addListener((obs, oldP, newP) -> {
             System.out.println("la sheet a capté un changement de position du pen");
-            addLine(new Line(oldP, newP));
+            if (pen.getPenIsDown())
+                addLine(new Line(oldP, newP));
         });
     }
 
@@ -40,6 +41,9 @@ public class Sheet {
     }
 
     public void reset() {
+        pen.setPosition(new Point(250,250));
+        pen.setAngle(0);
         lines.clear();
     }
+
 }

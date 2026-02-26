@@ -79,7 +79,13 @@ public class MainViewModel {
 
 
     public BooleanBinding canExecute() {
-        return choosenActions.currentIndexProperty().greaterThan(-1);
+        return Bindings.createBooleanBinding(() -> {
+                    int idx = choosenActions.currentIndexProperty().get();
+                    int size = choosenActions.getchoosenActions().size();
+                    return idx >= 0 && idx < size;
+                },
+                choosenActions.currentIndexProperty(),
+                choosenActions.getchoosenActions());
     }
 
     private int getChoosenIndex() {

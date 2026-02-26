@@ -15,6 +15,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
 import scratch.model.Action;
+import scratch.model.Line;
 import scratch.viewmodel.MainViewModel;
 
 public class MainView extends BorderPane {
@@ -133,6 +134,10 @@ public class MainView extends BorderPane {
             System.out.println("la vue a capté un changement dans les lignes");
             redraw();
         });
+
+        mainViewModel.penPositionProperty().addListener((obs, oldP, newP) -> redraw());
+
+        mainViewModel.penAngleProperty().addListener((obs, oldA, newA) -> redraw());
     }
 
     private void redraw() {
@@ -173,6 +178,17 @@ public class MainView extends BorderPane {
                 mainViewModel.penPositionProperty().get().getY(),
                 mainViewModel.penAngleProperty().get()
                 );
+        drawLines(gc);
+    }
+
+    private void drawLines(GraphicsContext gc) {
+        for (Line line : mainViewModel.getLines()){
+            double[] coordinates = line.getCoordinates();
+            gc.setStroke(Color.RED);
+            gc.setLineWidth(2);
+
+            gc.strokeLine(coordinates[0], coordinates[1], coordinates[2], coordinates[3]);
+        }
     }
 
 
