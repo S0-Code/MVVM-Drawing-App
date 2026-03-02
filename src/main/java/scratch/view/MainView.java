@@ -250,9 +250,7 @@ public class MainView extends BorderPane {
         upButton.disableProperty().bind(mainViewModel.canUp().not());
         downButton.disableProperty().bind(mainViewModel.canDown().not());
         addButton.disableProperty().bind(mainViewModel.canAdd().not());
-//        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
-//        resetButton.disableProperty().bind(mainViewModel.canReset().not());
-//        executeButton.disableProperty().bind(mainViewModel.canExecute().not());
+
         sheetButton1.disableProperty().bind(mainViewModel.canLoad().not());
         sheetButton2.disableProperty().bind(mainViewModel.canExecute().not());
     }
@@ -271,6 +269,9 @@ public class MainView extends BorderPane {
             this.mainViewModel.choosenIndexProperty().setValue(newValue.intValue());
         });
         this.mainViewModel.choosenIndexProperty().addListener((observable, oldValue, newValue) -> {
+            this.choosenActions.getSelectionModel().select(newValue.intValue());
+        });
+        this.mainViewModel.getCurrentIndexProperty().addListener((observable, oldValue, newValue) -> {
             this.choosenActions.getSelectionModel().select(newValue.intValue());
         });
     }

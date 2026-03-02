@@ -19,4 +19,9 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
     public void execute() {
         super.execute();
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + value;
+    }
 }
