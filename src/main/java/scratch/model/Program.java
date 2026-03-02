@@ -1,10 +1,13 @@
 package scratch.model;
 
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 public class Program {
-    private int currentIndex = 0;
+    private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
 
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList();
 
@@ -49,13 +52,16 @@ public class Program {
     }
 
     public void next() {
-        Action action = choosenActions.get(currentIndex);
-        action.execute();
-        currentIndex++;
+        if (currentIndex.get() < choosenActions.size()){
+            Action action = choosenActions.get(currentIndex.get());
+            action.execute();
+            currentIndex.set(currentIndex.get() +1);
+        }
+
     }
 
-    public void loadActions() {
-        currentIndex = 0;
+    public void loadActionsOrReset() {
+        currentIndex.set(0);
     }
 
     public void execute() {
@@ -64,5 +70,9 @@ public class Program {
 
     public int nbChoosenActions() {
         return choosenActions.size();
+    }
+
+    public ReadOnlyIntegerProperty currentIndexProperty() {
+        return currentIndex;
     }
 }

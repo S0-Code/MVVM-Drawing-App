@@ -1,30 +1,45 @@
 package scratch.view;
 
+
+import javafx.beans.InvalidationListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Polygon;
 import scratch.model.Action;
+import scratch.model.Line;
 import scratch.viewmodel.MainViewModel;
 
 public class MainView extends BorderPane {
-
+    private final int PEN_HEAD_SIZE = 2;
+    private final int PEN_SIZE = 15;
     private final MainViewModel mainViewModel;
+
 
     private final ListView<Action> catalog = new ListView<>(),
             choosenActions = new ListView<>();
+    private final Polygon pen = new Polygon();
+    private final Circle headPen = new Circle(PEN_HEAD_SIZE);
 
     private final Button addButton = new Button("Ajouter au programme"),
             duplicateButton = new Button("Dupliquer"),
             removeButton = new Button("Supprimer"),
             upButton = new Button("Monter"), downButton = new Button("Descendre"),
             clearButton = new Button("Vider tout"),
-            loadButton = new Button("Charger"),
-            nextButton = new Button("Suivant");
+//            loadButton = new Button("Charger"),
+//            nextButton = new Button("Suivant"),
+//            resetButton = new Button("Réinitialiser"),
+//            executeButton = new Button("Exécuter")
+            sheetButton1 = new Button("Charger"), // se transforme en Réinitialiser si index du programme > -1
+            sheetButton2 = new Button("Exécuter"); // se transforme en suivant si index programme > 0
 
     private final Label catalogTitle =
             new Label("Palette d'actions"),
@@ -36,7 +51,10 @@ public class MainView extends BorderPane {
     private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10);
 
     private final VBox sheetBox = new VBox(10);
-    private final Canvas canvas = new Canvas(600, 600);
+    private final Canvas canvas = new Canvas(500, 500);
+    private final Pane overlay = new Pane();
+    private final StackPane canvasContainer = new StackPane(canvas, overlay);
+
 
     private final HBox buttonBoxMiddle = new HBox(10);
     private final HBox buttonBoxRight = new HBox(10);
@@ -53,9 +71,12 @@ public class MainView extends BorderPane {
         loadData();
         configActions();
         configButtonsDisabling();
+        configSheetButtonsText();
         configSelectionModels();
         beautify();
     }
+
+
 
 
     private void configLeft() {
@@ -86,20 +107,50 @@ public class MainView extends BorderPane {
     private void configRight() {
         configButtonsRight();
 
-        StackPane canvasContainer = new StackPane(canvas);
-        canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        canvasContainer.setPrefSize(450, 450); // Ajuste selon la taille souhaitée
+
+
 
         sheetBox.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
 
+        overlay.getChildren().addAll(pen, headPen);
+
+        // overlay ne doit pas relayout ses enfants
+        pen.setManaged(false);
+        headPen.setManaged(false);
+
+        // et overlay doit prendre la taille du canvas
+        overlay.setPickOnBounds(false);
+        overlay.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        overlay.setPrefSize(canvas.getWidth(), canvas.getHeight());
+        overlay.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
+        redraw(); // initialise le dessin
+
+        drawGrid();
+
+
+
+        mainViewModel.getLines().addListener((InvalidationListener)  change -> {
+            System.out.println("la vue a capté un changement dans les lignes");
+            redraw();
+        });
+
+        mainViewModel.penPositionProperty().addListener((obs, oldP, newP) -> redraw());
+
+        mainViewModel.penAngleProperty().addListener((obs, oldA, newA) -> redraw());
+    }
+
+    private void redraw() {
+        System.out.println("j'ai redessiné la grid");
         drawGrid();
     }
 
     private void drawGrid() {
+        System.out.println("j'ai dessiné la grid");
         var gc = canvas.getGraphicsContext2D();
         double width = canvas.getWidth();
         double height = canvas.getHeight();
-        double step = 40; // Taille d'un carreau
+        double step = 50; // Taille d'un carreau
 
         // Nettoyer le canvas (fond blanc)
         gc.setFill(javafx.scene.paint.Color.WHITE);
@@ -118,23 +169,45 @@ public class MainView extends BorderPane {
         for (double y = 0; y <= height; y += step) {
             gc.strokeLine(0, y, width, y);
         }
-
+        System.out.println("x : " + mainViewModel.penPositionProperty().get().getX());
+        System.out.println("y : " + mainViewModel.penPositionProperty().get().getY());
         // Optionnel : Dessiner le curseur (le petit triangle bleu au centre)
-        drawCursor(gc, width / 2, height / 2);
+        drawCursor(
+                gc,
+                mainViewModel.penPositionProperty().get().getX(),
+                mainViewModel.penPositionProperty().get().getY(),
+                mainViewModel.penAngleProperty().get()
+                );
+        drawLines(gc);
+    }
+
+    private void drawLines(GraphicsContext gc) {
+        for (Line line : mainViewModel.getLines()){
+            double[] coordinates = line.getCoordinates();
+            gc.setStroke(Color.RED);
+            gc.setLineWidth(2);
+
+            gc.strokeLine(coordinates[0], coordinates[1], coordinates[2], coordinates[3]);
+        }
     }
 
 
 
-    private void drawCursor(javafx.scene.canvas.GraphicsContext gc, double x, double y) {
-        gc.setFill(javafx.scene.paint.Color.DEEPSKYBLUE);
-        gc.setStroke(javafx.scene.paint.Color.BLACK);
+    private void drawCursor(GraphicsContext gc, double x, double y, double angle) {
+        // angle on degrees
+        double xP1 = x + PEN_SIZE * Math.sin(Math.toRadians(60)) * Math.cos(Math.toRadians(angle + 90)),
+                yP1 = y - PEN_SIZE * Math.sin(Math.toRadians(60)) * Math.sin(Math.toRadians(angle + 90)),
+                xP2 = x - PEN_SIZE * Math.sin(Math.toRadians(30)) * Math.cos(Math.toRadians(angle)),
+                yP2 = y + PEN_SIZE * Math.sin(Math.toRadians(30)) * Math.sin(Math.toRadians(angle)),
+                xP3 = x + PEN_SIZE * Math.sin(Math.toRadians(30)) * Math.cos(Math.toRadians(angle)),
+                yP3 = y - PEN_SIZE * Math.sin(Math.toRadians(30)) * Math.sin(Math.toRadians(angle));
 
-        // Dessin d'un petit triangle centré
-        double[] xPoints = {x - 10, x + 10, x};
-        double[] yPoints = {y + 10, y + 10, y - 10};
+        this.pen.getPoints().setAll(xP1, yP1, xP2, yP2, xP3, yP3); // draw the body (triangle)
+        this.pen.setFill(Color.DEEPSKYBLUE); // Color of the body
+        this.pen.setStroke(Color.BLACK);
+        this.headPen.setCenterX(xP1); // move the head of the turtle (circle)
+        this.headPen.setCenterY(yP1);
 
-        gc.fillPolygon(xPoints, yPoints, 3);
-        gc.strokePolygon(xPoints, yPoints, 3);
     }
 
     private void configButtonsMiddle() {
@@ -142,7 +215,8 @@ public class MainView extends BorderPane {
     }
 
     private void configButtonsRight() {
-        buttonBoxRight.getChildren().addAll(loadButton, nextButton);
+//        buttonBoxRight.getChildren().addAll(loadButton, nextButton, resetButton, executeButton);
+        buttonBoxRight.getChildren().addAll(sheetButton1, sheetButton2);
         buttonBoxRight.setAlignment(Pos.CENTER);
         buttonBoxRight.setSpacing(10);
     }
@@ -159,7 +233,11 @@ public class MainView extends BorderPane {
         downButton.setOnAction(e -> mainViewModel.downAction());
         clearButton.setOnAction(e -> mainViewModel.clearActions());
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
-        loadButton.setOnAction(e -> mainViewModel.loadActions());
+//        loadButton.setOnAction(e -> mainViewModel.loadActions());
+//        resetButton.setOnAction(e->mainViewModel.reset());
+//        executeButton.setOnAction(e->mainViewModel.execute());
+        sheetButton1.setOnAction(e->mainViewModel.loadActionsOrReset());
+        sheetButton2.setOnAction(e->mainViewModel.execute());
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -172,7 +250,16 @@ public class MainView extends BorderPane {
         upButton.disableProperty().bind(mainViewModel.canUp().not());
         downButton.disableProperty().bind(mainViewModel.canDown().not());
         addButton.disableProperty().bind(mainViewModel.canAdd().not());
-        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
+//        loadButton.disableProperty().bind(mainViewModel.canLoad().not());
+//        resetButton.disableProperty().bind(mainViewModel.canReset().not());
+//        executeButton.disableProperty().bind(mainViewModel.canExecute().not());
+        sheetButton1.disableProperty().bind(mainViewModel.canLoad().not());
+        sheetButton2.disableProperty().bind(mainViewModel.canExecute().not());
+    }
+
+    private void configSheetButtonsText() {
+        sheetButton1.textProperty().bind(mainViewModel.loadOrReset());
+        sheetButton2.textProperty().bind(mainViewModel.executeOrNext());
     }
 
     private void configSelectionModels() {
@@ -188,6 +275,8 @@ public class MainView extends BorderPane {
         });
     }
 
+
+
     private void beautify() {
         this.catalog.setPadding(new Insets(16, 16, 12, 16));
         this.choosenActions.setPadding(new Insets(16, 16, 12, 16));
@@ -196,9 +285,14 @@ public class MainView extends BorderPane {
         this.sheetBox.setSpacing(15);
         this.sheetBox.setPadding(new Insets(10));
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
-        this.sheetBox.setPrefWidth(470);
+//        this.sheetBox.setPrefWidth(470);
         this.detailPane.setCollapsible(false);
         this.detailPane.setPrefHeight(100);
+        this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
+        this.canvasContainer.setPrefSize(100, 100);
+        canvas.setLayoutX(0);
+        canvas.setLayoutY(0);
+
     }
 
 

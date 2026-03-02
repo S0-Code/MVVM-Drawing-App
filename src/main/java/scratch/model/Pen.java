@@ -1,46 +1,56 @@
 package scratch.model;
 
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.*;
 
 public class Pen {
-    private Point position = new Point(0,0);
-    private double direction = 0;
+    private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(250, 250));
+    private final DoubleProperty angle = new SimpleDoubleProperty(0);
     private Boolean penIsDown = true;
-    private BooleanProperty hasMoved = new SimpleBooleanProperty(false);
 
 
     public Point getPosition() {
-        return position;
+        return position.get();
+    }
+
+    public double getX() { return getPosition().getX(); }
+    public double getY() { return getPosition().getY(); }
+
+    public Boolean getPenIsDown() {
+        return penIsDown;
     }
 
     public void setPosition(Point position) {
-        this.position = position;
+        this.position.set(position);
     }
 
-    public double getDirection() {
-        return direction;
+    public double getAngle() {
+        return angle.get();
     }
 
-    public void setDirection(double direction) {
-        this.direction = direction;
+    public void setAngle(double angle) {
+        this.angle.set(angle);
     }
 
     public void moveForward(int distance) {
-        double newX = position.getX() + distance * Math.cos(direction);
-        double newY = position.getY() + distance * Math.sin(direction);
+        // angle étant exprimé en degré, on le transforme en radians et on ajoute 90° (Math.PI / 2)
+        double radians = Math.toRadians(angle.get()) + Math.PI / 2;
+        // Par rapport à la position actuelle de la tortue, on calcule alors les différences en X et en Y de la manière suivante :
+        double diffX = distance * Math.cos(radians);
+        double diffY = -distance * Math.sin(radians);
+        double newX = getX() + diffX;
+        double newY = getY() + diffY;
         setPosition(new Point(newX, newY));
+        System.out.println("move forward executed. new position : " + position.toString());
 
-        hasMoved.set(true);
+
     }
 
     public void turnLeft(double angle) {
-        setDirection(direction - angle);
+        setAngle(this.angle.get() - angle);
     }
 
     public void turnRight(double angle) {
-        setDirection(direction + angle);
+        setAngle(this.angle.get() + angle);
     }
 
     public void penUp(){
@@ -57,8 +67,10 @@ public class Pen {
         penIsDown = true;
     }
 
-    public ReadOnlyBooleanProperty hasMovedProperty() {
 
-        return hasMoved;
+    public ReadOnlyDoubleProperty angleProperty() {
+        return angle;
     }
+    public ObjectProperty<Point> positionProperty() { return position; }
+
 }
