@@ -11,8 +11,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
-import scratch.model.Action;
-import scratch.model.Line;
+import scratch.model.*;
 import scratch.viewmodel.MainViewModel;
 
 public class MainView extends BorderPane {
@@ -223,6 +222,12 @@ public class MainView extends BorderPane {
             @Override protected void updateItem(Action item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : item.displayName());
+                if (item instanceof MoveForwardAction)
+                    setTextFill(Color.BLUE);
+                else if (item instanceof AbstractActionTurn)
+                    setTextFill(Color.RED);
+                else if (item instanceof AbstractActionWithoutParameter)
+                    setTextFill(Color.GREEN);
             }
         });
 
@@ -230,6 +235,12 @@ public class MainView extends BorderPane {
             @Override protected void updateItem(Action item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : item.displayWithValue());
+                if (item instanceof MoveForwardAction)
+                    setTextFill(Color.BLUE);
+                else if (item instanceof AbstractActionTurn)
+                    setTextFill(Color.RED);
+                else if (item instanceof AbstractActionWithoutParameter)
+                    setTextFill(Color.GREEN);
             }
         });
     }
