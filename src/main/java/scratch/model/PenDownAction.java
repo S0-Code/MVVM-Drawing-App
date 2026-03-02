@@ -10,6 +10,6 @@ public class PenDownAction extends AbstractActionWithoutParameter{
 
     @Override
     public void execute() {
-        super.execute();
+        pen.penDown();
     }
 }
