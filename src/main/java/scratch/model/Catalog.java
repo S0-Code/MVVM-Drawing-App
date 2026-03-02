@@ -14,6 +14,9 @@ public class Catalog {
              new PenDownAction(pen)
      );
 
+    public static Pen getPen() {
+        return pen;
+    }
 
     public static ObservableList<Action> getActions() {
         return FXCollections.unmodifiableObservableList(actions);
