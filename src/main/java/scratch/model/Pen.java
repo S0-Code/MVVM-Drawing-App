@@ -46,11 +46,11 @@ public class Pen {
     }
 
     public void turnLeft(double angle) {
-        setAngle(this.angle.get() - angle);
+        setAngle(this.angle.get() + angle);
     }
 
     public void turnRight(double angle) {
-        setAngle(this.angle.get() + angle);
+        setAngle(this.angle.get() - angle);
     }
 
     public void penUp(){
