@@ -7,6 +7,14 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
         super(pen);
     }
 
+    @Override
+    public String displayName() { return getName(); }
+
+    @Override
+    public String displayWithValue() {
+        return getName() + " " + getValue();
+    }
+
     public void setValue(int value) {
         this.value = value;
     };
@@ -18,5 +26,10 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
     @Override
     public void execute() {
         super.execute();
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + value;
     }
 }

@@ -44,8 +44,6 @@ public class MainViewModel {
 
     }
 
-
-
     public BooleanBinding canUp() {
         return choosenIndex.greaterThan(0);
     }
@@ -177,9 +175,8 @@ public class MainViewModel {
         return sheet.penAngleProperty();
     }
 
-
-
-
-
+    public ReadOnlyIntegerProperty  getCurrentIndexProperty(){
+        return choosenActions.currentIndexProperty();
+    }
 
 }
