@@ -10,6 +10,11 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import scratch.model.*;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.stream.Stream;
+
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
@@ -23,7 +28,6 @@ public class MainViewModel {
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
-
         addListeners();
     }
 
@@ -94,9 +98,6 @@ public class MainViewModel {
         return choosenIndex;
     }
 
-    public int getCatalogIndex() {
-        return catalogIndex.get();
-    }
 
     public IntegerProperty catalogIndexProperty() {
         return catalogIndex;
@@ -177,6 +178,18 @@ public class MainViewModel {
 
     public ReadOnlyIntegerProperty  getCurrentIndexProperty(){
         return choosenActions.currentIndexProperty();
+    }
+
+    public void openProgram(File file) {
+        clearActions();
+        try (Stream<String> lines = Files.lines(file.toPath())) {
+            lines.forEach(line -> {
+                choosenActions.addActionFromString(line);
+            });
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
     }
 
 }

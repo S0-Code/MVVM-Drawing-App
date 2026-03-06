@@ -75,4 +75,14 @@ public class Program {
     public ReadOnlyIntegerProperty currentIndexProperty() {
         return currentIndex;
     }
+
+    public void addActionFromString(String line) {
+        String[] parts = line.trim().split(";");
+        Type type = Type.valueOf(parts[0]);
+
+//        switch (type) {
+//            case PEN_UP -> choosenActions.add(new PenUpAction())
+//        }
+
+    }
 }

@@ -11,8 +11,13 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
+import javafx.stage.FileChooser;
 import scratch.model.*;
 import scratch.viewmodel.MainViewModel;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 
 public class MainView extends BorderPane {
     private final int PEN_HEAD_SIZE = 2;
@@ -24,6 +29,13 @@ public class MainView extends BorderPane {
             choosenActions = new ListView<>();
     private final Polygon pen = new Polygon();
     private final Circle headPen = new Circle(PEN_HEAD_SIZE);
+
+    private final MenuBar menuBar = new MenuBar();
+    private final Menu fileMenu = new Menu("File");
+    private final MenuItem saveItem = new MenuItem("Save");
+    private final MenuItem openItem = new MenuItem("Open");
+    FileChooser fileChooser = new FileChooser();
+
 
     private final Button addButton = new Button("Ajouter au programme"),
             duplicateButton = new Button("Dupliquer"),
@@ -54,9 +66,11 @@ public class MainView extends BorderPane {
 
     public MainView(MainViewModel mainViewModel) {
         this.mainViewModel = mainViewModel;
+        configTop();
         configLeft();
         configMiddle();
         configRight();
+        this.setTop(menuBar);
         this.setLeft(catalogBox);
         this.setCenter(choosenActionsBox);
         this.setRight(sheetBox);
@@ -70,7 +84,14 @@ public class MainView extends BorderPane {
 
 
 
-
+    private void configTop() {
+        menuBar.getMenus().add(fileMenu);
+        fileMenu.getItems().addAll(openItem, saveItem);
+        fileChooser.setTitle("Open File");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Scratch Files", "*.str")
+        );
+    }
     private void configLeft() {
         catalogBox.getChildren().addAll(catalogTitle, catalog, addButton);
     }
@@ -90,26 +111,17 @@ public class MainView extends BorderPane {
                 buttonBoxMiddle,
                 detailPane
         );
-
-
     }
 
 
 
     private void configRight() {
         configButtonsRight();
-
-
-
-
         sheetBox.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
-
         overlay.getChildren().addAll(pen, headPen);
-
         // overlay ne doit pas relayout ses enfants
         pen.setManaged(false);
         headPen.setManaged(false);
-
         // et overlay doit prendre la taille du canvas
         overlay.setPickOnBounds(false);
         overlay.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -117,10 +129,7 @@ public class MainView extends BorderPane {
         overlay.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         redraw(); // initialise le dessin
-
         drawGrid();
-
-
 
         mainViewModel.getLines().addListener((InvalidationListener)  change -> {
             System.out.println("la vue a capté un changement dans les lignes");
@@ -254,6 +263,12 @@ public class MainView extends BorderPane {
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());;
         sheetButton1.setOnAction(e->mainViewModel.loadActionsOrReset());
         sheetButton2.setOnAction(e->mainViewModel.execute());
+        openItem.setOnAction(e-> {
+            File file = selectFile();
+            if (file != null){
+                mainViewModel.openProgram(file);
+            }
+        });
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -290,6 +305,14 @@ public class MainView extends BorderPane {
         this.mainViewModel.getCurrentIndexProperty().addListener((observable, oldValue, newValue) -> {
             this.choosenActions.getSelectionModel().select(newValue.intValue());
         });
+    }
+
+    private File selectFile() {
+        File file = fileChooser.showOpenDialog(null);
+        if (file != null) {
+            System.out.println("Fichier choisi : " + file.getAbsolutePath());
+        }
+        return file;
     }
 
 

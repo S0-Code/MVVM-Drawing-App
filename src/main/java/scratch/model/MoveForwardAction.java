@@ -7,6 +7,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
         super(pen);
         setName("Avancer de ");
         setValue(30);
+        setType(Type.MOVE_FORWARD);
     }
 
     @Override
