@@ -141,7 +141,9 @@ public class MainViewModel {
     public void clearActions(){
         if (choosenActions.nbChoosenActions() > 0) {
             choosenActions.clearActions();
+            choosenActions.resetCurrentindex();
         }
+
     }
 
     public void loadActionsOrReset(){

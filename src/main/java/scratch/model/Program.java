@@ -113,4 +113,8 @@ public class Program {
         }
 
     }
+
+    public void resetCurrentindex() {
+        currentIndex.set(-1);
+    }
 }
