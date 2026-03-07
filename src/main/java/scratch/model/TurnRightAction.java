@@ -8,8 +8,14 @@ public class TurnRightAction extends AbstractActionTurn{
         setType(Type.TURN_RIGHT);
     }
 
+    public TurnRightAction(TurnRightAction TurnRightActionOriginal) {
+        super(TurnRightActionOriginal.getPen());
+        setName(TurnRightActionOriginal.getName());
+        setType(TurnRightActionOriginal.getType());
+    }
+
     @Override
     public void execute() {
-        pen.turnRight(getValue());
+        getPen().turnRight(getValue());
     }
 }

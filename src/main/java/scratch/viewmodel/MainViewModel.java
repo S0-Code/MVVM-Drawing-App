@@ -182,6 +182,7 @@ public class MainViewModel {
 
     public void openProgram(File file) {
         clearActions();
+        sheet.reset();
         try (Stream<String> lines = Files.lines(file.toPath())) {
             lines.forEach(line -> {
                 choosenActions.addActionFromString(line);

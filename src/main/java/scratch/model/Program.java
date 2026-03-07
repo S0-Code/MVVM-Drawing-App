@@ -80,9 +80,37 @@ public class Program {
         String[] parts = line.trim().split(";");
         Type type = Type.valueOf(parts[0]);
 
-//        switch (type) {
-//            case PEN_UP -> choosenActions.add(new PenUpAction())
-//        }
+        switch (type) {
+            case MOVE_FORWARD ->  {
+                MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
+                MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_LEFT ->  {
+                TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
+                TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_RIGHT ->  {
+                TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
+                TurnRightAction copy = new TurnRightAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case PEN_UP -> {
+                PenUpAction actionFromCatalog = (PenUpAction) Catalog.getAction(3);
+                PenUpAction copy = new PenUpAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+            case PEN_DOWN -> {
+                PenDownAction actionFromCatalog = (PenDownAction) Catalog.getAction(4);
+                PenDownAction copy = new PenDownAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+
+        }
 
     }
 }
