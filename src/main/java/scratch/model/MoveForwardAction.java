@@ -9,17 +9,20 @@ public class MoveForwardAction extends AbstractActionWithParameter{
         setValue(30);
         setType(Type.MOVE_FORWARD);
     }
-    MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
-        super(moveForwardActionOriginal.getPen());
-        setName(moveForwardActionOriginal.getName());
-        setValue(moveForwardActionOriginal.getValue());
-        setType(moveForwardActionOriginal.getType());
 
+    MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
+        this(moveForwardActionOriginal.getPen());
+        setValue(moveForwardActionOriginal.getValue());
     }
 
     @Override
     public void execute() {
         getPen().moveForward(getValue());
+    }
+
+    @Override
+    public Action copy() {
+        return new MoveForwardAction(this);
     }
 
 
