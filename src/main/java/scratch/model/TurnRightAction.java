@@ -9,9 +9,8 @@ public class TurnRightAction extends AbstractActionTurn{
     }
 
     public TurnRightAction(TurnRightAction TurnRightActionOriginal) {
-        super(TurnRightActionOriginal.getPen());
-        setName(TurnRightActionOriginal.getName());
-        setType(TurnRightActionOriginal.getType());
+        this(TurnRightActionOriginal.getPen());
+        setValue(TurnRightActionOriginal.getValue());
     }
 
     @Override
@@ -25,5 +24,10 @@ public class TurnRightAction extends AbstractActionTurn{
     @Override
     public void execute() {
         getPen().turnRight(getValue());
+    }
+
+    @Override
+    public Action copy() {
+        return new TurnRightAction(this);
     }
 }
