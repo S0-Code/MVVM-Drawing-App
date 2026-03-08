@@ -16,8 +16,6 @@ import scratch.model.*;
 import scratch.viewmodel.MainViewModel;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 
 public class MainView extends BorderPane {
     private final int PEN_HEAD_SIZE = 2;
