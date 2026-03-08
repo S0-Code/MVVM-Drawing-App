@@ -8,6 +8,14 @@ public class TurnRightAction extends AbstractActionTurn{
     }
 
     @Override
+    public Action copy() {
+        TurnRightAction clone = new TurnRightAction(this.pen);
+        clone.setAngle(this.getAngle());
+        clone.setValue(this.getAngle());
+        return clone;
+    }
+
+    @Override
     public void execute() {
         pen.turnRight(getValue());
     }

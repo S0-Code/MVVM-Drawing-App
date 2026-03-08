@@ -296,80 +296,38 @@ public class MainView extends BorderPane {
     }
 
     private void updateDetailPane(Action selectedAction) {
-        if (selectedAction == null) {
-            detailPane.setContent(new Label("(aucune action sélectionnée)"));
+        if (selectedAction == null || (selectedAction instanceof AbstractActionWithoutParameter)) {
+            String name = (selectedAction == null) ? "(aucune sélection)" : selectedAction.displayName();
+            detailPane.setContent(new Label(name));
             return;
         }
 
-        VBox layout = new VBox(5);
         HBox detailContent = new HBox(10);
         detailContent.setAlignment(Pos.CENTER_LEFT);
 
+        Label actionLabel = new Label();
         TextField valueField = new TextField();
-        valueField.setPrefWidth(60); // Un peu plus large pour le confort
+        valueField.setPrefWidth(60);
         Label unitLabel = new Label();
         Label errorLabel = new Label();
         errorLabel.setTextFill(Color.RED);
 
-        if (selectedAction instanceof MoveForwardAction move) {
-            detailContent.getChildren().add(new Label("Avancer de "));
-            valueField.setText(String.valueOf(move.getDistance()));
-            unitLabel.setText(" pixels");
+        actionLabel.textProperty().bind(mainViewModel.actionLabelTextProperty());
+        unitLabel.textProperty().bind(mainViewModel.unitLabelTextProperty());
+        errorLabel.textProperty().bind(mainViewModel.errorMessageProperty());
 
-            valueField.textProperty().addListener((obs, oldVal, newVal) -> {
-                String input = newVal.trim();
-                if (input.isEmpty()) {
-                    errorLabel.setText("La valeur ne peut pas être vide");
-                    return;
-                }
-                try {
-                    int val = Integer.parseInt(input);
-                    if (val > 0 && val <= 100) {
-                        mainViewModel.updateSelectedActionValue(val);
-                        errorLabel.setText("");
-                        choosenActions.refresh(); // Mise à jour immédiate du texte dans la liste
-                    } else {
-                        errorLabel.setText("La valeur doit être entre 1 et 100");
-                    }
-                } catch (NumberFormatException e) {
-                    errorLabel.setText("Erreur : nombre entier attendu");
-                }
-            });
-        }
-        else if (selectedAction instanceof AbstractActionTurn turn) {
-            String dir = (selectedAction instanceof TurnLeftAction) ? "gauche" : "droite";
-            detailContent.getChildren().add(new Label("Angle vers la " + dir + " "));
-            valueField.setText(String.valueOf(turn.getAngle()));
-            unitLabel.setText(" degrés");
+        valueField.setText(mainViewModel.currentActionValueProperty().get());
 
-            valueField.textProperty().addListener((obs, oldVal, newVal) -> {
-                String input = newVal.trim();
-                if (input.isEmpty()) {
-                    errorLabel.setText("L'angle ne peut pas être vide");
-                    return;
-                }
-                try {
-                    int val = Integer.parseInt(input);
-                    if (val >= 1 && val <= 180) {
-                        mainViewModel.updateSelectedActionValue(val);
-                        errorLabel.setText("");
-                        choosenActions.refresh();
-                    } else {
-                        errorLabel.setText("L'angle doit être compris entre 1° et 180°");
-                    }
-                } catch (NumberFormatException e) {
-                    errorLabel.setText("Erreur : angle invalide");
-                }
-            });
-        } else {
-            // Pour PEN_UP / PEN_DOWN
-            detailPane.setContent(new Label(selectedAction.displayName()));
-            return;
-        }
+        valueField.requestFocus();
+        valueField.selectAll();
 
-        detailContent.getChildren().addAll(valueField, unitLabel);
-        layout.getChildren().addAll(detailContent, errorLabel);
-        detailPane.setContent(layout);
+        valueField.textProperty().addListener((obs, old, newVal) -> {
+            mainViewModel.updateValueFromUI(newVal);
+            choosenActions.refresh();
+        });
+
+        detailContent.getChildren().addAll(actionLabel, valueField, unitLabel);
+        detailPane.setContent(new VBox(5, detailContent, errorLabel));
     }
 
     private void beautify() {
@@ -384,10 +342,9 @@ public class MainView extends BorderPane {
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
 
         this.detailPane.setCollapsible(false);
-        this.detailPane.setPrefHeight(130); // Espace suffisant pour le TextField + Message d'erreur
+        this.detailPane.setPrefHeight(130);
 
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        // Synchronisation parfaite avec la taille du canvas
         this.canvasContainer.setPrefSize(canvas.getWidth(), canvas.getHeight());
 
         canvas.setLayoutX(0);

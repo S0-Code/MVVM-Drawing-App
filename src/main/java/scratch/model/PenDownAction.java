@@ -7,6 +7,10 @@ public class PenDownAction extends AbstractActionWithoutParameter{
         super(pen);
         setName("Abaisser stylo");
     }
+    @Override
+    public Action copy() {
+        return new PenDownAction(this.pen);
+    }
 
     @Override
     public void execute() {

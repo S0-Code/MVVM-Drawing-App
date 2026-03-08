@@ -18,7 +18,7 @@ public class Program {
     public void addAction(int index) {
         Action action = Catalog.getAction(index);
         if (action != null) {
-            choosenActions.add(action);
+            choosenActions.add(action.copy());
         }
     }
 
@@ -37,8 +37,10 @@ public class Program {
     }
 
     public void duplicateAction(int index) {
-        Action action = choosenActions.get(index);
-        choosenActions.add(action);
+        if (index >= 0 && index < choosenActions.size()) {
+            Action copy = choosenActions.get(index).copy();
+            choosenActions.add(index + 1, copy);
+        }
     }
 
     public void removeAction(int index) {

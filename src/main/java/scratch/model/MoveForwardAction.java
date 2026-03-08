@@ -14,7 +14,15 @@ public class MoveForwardAction extends AbstractActionWithParameter{
         setValue(distance.get());
     }
 
-    // La convention JavaFX : nom de la variable + "Property"
+    @Override
+    public Action copy() {
+        MoveForwardAction copy = new MoveForwardAction(this.pen);
+        copy.setDistance(this.getDistance());
+        copy.setValue(this.getValue());
+        return copy;
+    }
+
+
     public IntegerProperty distanceProperty() {
         return distance;
     }
