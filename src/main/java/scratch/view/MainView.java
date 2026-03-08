@@ -87,9 +87,9 @@ public class MainView extends BorderPane {
     private void configTop() {
         menuBar.getMenus().add(fileMenu);
         fileMenu.getItems().addAll(openItem, saveItem);
-        fileChooser.setTitle("Open File");
+        fileChooser.setTitle("Scratch Program");
         fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Scratch Files", "*.str")
+                new FileChooser.ExtensionFilter("Scratch Files", "*.scr")
         );
     }
     private void configLeft() {
@@ -269,6 +269,12 @@ public class MainView extends BorderPane {
                 mainViewModel.openProgram(file);
             }
         });
+        saveItem.setOnAction(e -> {
+            File file = selectSaveFile();
+            if (file != null) {
+                mainViewModel.saveProgram(file);
+            }
+        });
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -311,6 +317,14 @@ public class MainView extends BorderPane {
         File file = fileChooser.showOpenDialog(null);
         if (file != null) {
             System.out.println("Fichier choisi : " + file.getAbsolutePath());
+        }
+        return file;
+    }
+
+    private File selectSaveFile() {
+        File file = fileChooser.showSaveDialog(null);
+        if (file != null) {
+            System.out.println("Fichier à enregistrer : " + file.getAbsolutePath());
         }
         return file;
     }

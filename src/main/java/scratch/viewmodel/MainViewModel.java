@@ -192,7 +192,15 @@ public class MainViewModel {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
+
+    public void saveProgram(File file) {
+        try {
+            Files.write(file.toPath(), choosenActions.toFileLines());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
 }
