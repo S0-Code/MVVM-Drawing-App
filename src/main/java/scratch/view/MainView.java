@@ -11,8 +11,11 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
+import javafx.stage.FileChooser;
 import scratch.model.*;
 import scratch.viewmodel.MainViewModel;
+
+import java.io.File;
 
 public class MainView extends BorderPane {
     private final int PEN_HEAD_SIZE = 2;
@@ -24,6 +27,13 @@ public class MainView extends BorderPane {
             choosenActions = new ListView<>();
     private final Polygon pen = new Polygon();
     private final Circle headPen = new Circle(PEN_HEAD_SIZE);
+
+    private final MenuBar menuBar = new MenuBar();
+    private final Menu fileMenu = new Menu("File");
+    private final MenuItem saveItem = new MenuItem("Save");
+    private final MenuItem openItem = new MenuItem("Open");
+    FileChooser fileChooser = new FileChooser();
+
 
     private final Button addButton = new Button("Ajouter au programme"),
             duplicateButton = new Button("Dupliquer"),
@@ -54,9 +64,11 @@ public class MainView extends BorderPane {
 
     public MainView(MainViewModel mainViewModel) {
         this.mainViewModel = mainViewModel;
+        configTop();
         configLeft();
         configMiddle();
         configRight();
+        this.setTop(menuBar);
         this.setLeft(catalogBox);
         this.setCenter(choosenActionsBox);
         this.setRight(sheetBox);
@@ -70,7 +82,14 @@ public class MainView extends BorderPane {
 
 
 
-
+    private void configTop() {
+        menuBar.getMenus().add(fileMenu);
+        fileMenu.getItems().addAll(openItem, saveItem);
+        fileChooser.setTitle("Scratch Program");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Scratch Files", "*.scr")
+        );
+    }
     private void configLeft() {
         catalogBox.getChildren().addAll(catalogTitle, catalog, addButton);
     }
@@ -90,26 +109,17 @@ public class MainView extends BorderPane {
                 buttonBoxMiddle,
                 detailPane
         );
-
-
     }
 
 
 
     private void configRight() {
         configButtonsRight();
-
-
-
-
         sheetBox.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
-
         overlay.getChildren().addAll(pen, headPen);
-
         // overlay ne doit pas relayout ses enfants
         pen.setManaged(false);
         headPen.setManaged(false);
-
         // et overlay doit prendre la taille du canvas
         overlay.setPickOnBounds(false);
         overlay.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -117,10 +127,7 @@ public class MainView extends BorderPane {
         overlay.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         redraw(); // initialise le dessin
-
         drawGrid();
-
-
 
         mainViewModel.getLines().addListener((InvalidationListener)  change -> {
             System.out.println("la vue a capté un changement dans les lignes");
@@ -254,6 +261,18 @@ public class MainView extends BorderPane {
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());;
         sheetButton1.setOnAction(e->mainViewModel.loadActionsOrReset());
         sheetButton2.setOnAction(e->mainViewModel.execute());
+        openItem.setOnAction(e-> {
+            File file = selectFile();
+            if (file != null){
+                mainViewModel.openProgram(file);
+            }
+        });
+        saveItem.setOnAction(e -> {
+            File file = selectSaveFile();
+            if (file != null) {
+                mainViewModel.saveProgram(file);
+            }
+        });
         this.catalog.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 mainViewModel.addAction();
@@ -295,12 +314,28 @@ public class MainView extends BorderPane {
         });
     }
 
+    private File selectFile() {
+        File file = fileChooser.showOpenDialog(null);
+        if (file != null) {
+            System.out.println("Fichier choisi : " + file.getAbsolutePath());
+        }
+        return file;
+    }
+
+    private File selectSaveFile() {
+        File file = fileChooser.showSaveDialog(null);
+        if (file != null) {
+            System.out.println("Fichier à enregistrer : " + file.getAbsolutePath());
+        }
+        return file;
+    }
+
+
     private void updateDetailPane(Action selectedAction) {
         if (selectedAction == null) {
             detailPane.setContent(new Label("(aucune action sélectionnée)"));
             return;
         }
-
         VBox layout = new VBox(5);
         HBox detailContent = new HBox(10);
         detailContent.setAlignment(Pos.CENTER_LEFT);

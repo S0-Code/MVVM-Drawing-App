@@ -11,7 +11,14 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     MoveForwardAction(Pen pen){
         super(pen);
         setName("Avancer de ");
-        setValue(distance.get());
+        setValue(30);
+        setType(Type.MOVE_FORWARD);
+    }
+    MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
+        super(moveForwardActionOriginal.getPen());
+        setName(moveForwardActionOriginal.getName());
+        setValue(moveForwardActionOriginal.getValue());
+        setType(moveForwardActionOriginal.getType());
     }
 
     // La convention JavaFX : nom de la variable + "Property"
@@ -31,7 +38,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     }
     @Override
     public void execute() {
-        pen.moveForward(getValue());
+        getPen().moveForward(getValue());
     }
 
 

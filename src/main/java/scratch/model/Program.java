@@ -6,6 +6,9 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
 
@@ -52,7 +55,7 @@ public class Program {
     }
 
     public void next() {
-        if (currentIndex.get() < choosenActions.size()){
+        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
             Action action = choosenActions.get(currentIndex.get());
             action.execute();
             currentIndex.set(currentIndex.get() +1);
@@ -74,5 +77,76 @@ public class Program {
 
     public ReadOnlyIntegerProperty currentIndexProperty() {
         return currentIndex;
+    }
+
+    public void addActionFromString(String line) {
+        String[] parts = line.trim().split(";");
+        Type type = Type.valueOf(parts[0]);
+
+        switch (type) {
+            case MOVE_FORWARD ->  {
+                MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
+                MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_LEFT ->  {
+                TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
+                TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_RIGHT ->  {
+                TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
+                TurnRightAction copy = new TurnRightAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case PEN_UP -> {
+                PenUpAction actionFromCatalog = (PenUpAction) Catalog.getAction(3);
+                PenUpAction copy = new PenUpAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+            case PEN_DOWN -> {
+                PenDownAction actionFromCatalog = (PenDownAction) Catalog.getAction(4);
+                PenDownAction copy = new PenDownAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+
+        }
+
+    }
+
+    public List<String> toFileLines() {
+        List<String> lines = new ArrayList<>();
+
+        for (Action action : choosenActions) {
+            lines.add(actionToString(action));
+        }
+
+        return lines;
+    }
+
+    private String actionToString(Action action) {
+        if (action instanceof MoveForwardAction moveForwardAction) {
+            return Type.MOVE_FORWARD + ";" + moveForwardAction.getValue();
+        }
+        if (action instanceof TurnLeftAction turnLeftAction) {
+            return Type.TURN_LEFT + ";" + turnLeftAction.getValue();
+        }
+        if (action instanceof TurnRightAction turnRightAction) {
+            return Type.TURN_RIGHT + ";" + turnRightAction.getValue();
+        }
+        if (action instanceof PenUpAction) {
+            return Type.PEN_UP + ";" + 0;
+        }
+        if (action instanceof PenDownAction) {
+            return Type.PEN_DOWN + ";" + 0;
+        }
+        throw new IllegalArgumentException("Action inconnue : " + action);
+
+    }
+    public void resetCurrentindex() {
+        currentIndex.set(-1);
     }
 }
