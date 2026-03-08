@@ -10,6 +10,11 @@ public class PenDownAction extends AbstractActionWithoutParameter{
 
     @Override
     public void execute() {
-        pen.penDown();
+        if (!pen.getPenIsDown().getValue()){
+            pen.penDown();
+        }
+        else {
+            System.out.println("Le stylo est déjà baissée.");
+        }
     }
 }

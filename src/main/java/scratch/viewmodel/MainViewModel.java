@@ -179,4 +179,24 @@ public class MainViewModel {
         return choosenActions.currentIndexProperty();
     }
 
+    public void updateSelectedActionValue(int newValue) {
+        int index = choosenIndex.get();
+        ObservableList<Action> actions = getChoosenActions();
+
+        if (index >= 0 && index < actions.size()) {
+            Action selectedAction = actions.get(index);
+
+            if (selectedAction instanceof MoveForwardAction move) {
+                move.setDistance(newValue);
+            } else if (selectedAction instanceof AbstractActionTurn turn) {
+                turn.setAngle(newValue);
+            }
+
+            this.sheet.reset();
+            this.choosenActions.loadActionsOrReset();
+        }
+    }
+
+
+
 }

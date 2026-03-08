@@ -290,26 +290,108 @@ public class MainView extends BorderPane {
         this.mainViewModel.getCurrentIndexProperty().addListener((observable, oldValue, newValue) -> {
             this.choosenActions.getSelectionModel().select(newValue.intValue());
         });
+        this.choosenActions.getSelectionModel().selectedItemProperty().addListener((obs, oldAction, newAction) -> {
+            updateDetailPane(newAction);
+        });
     }
 
+    private void updateDetailPane(Action selectedAction) {
+        if (selectedAction == null) {
+            detailPane.setContent(new Label("(aucune action sélectionnée)"));
+            return;
+        }
 
+        VBox layout = new VBox(5);
+        HBox detailContent = new HBox(10);
+        detailContent.setAlignment(Pos.CENTER_LEFT);
+
+        TextField valueField = new TextField();
+        valueField.setPrefWidth(60); // Un peu plus large pour le confort
+        Label unitLabel = new Label();
+        Label errorLabel = new Label();
+        errorLabel.setTextFill(Color.RED);
+
+        if (selectedAction instanceof MoveForwardAction move) {
+            detailContent.getChildren().add(new Label("Avancer de "));
+            valueField.setText(String.valueOf(move.getDistance()));
+            unitLabel.setText(" pixels");
+
+            valueField.textProperty().addListener((obs, oldVal, newVal) -> {
+                String input = newVal.trim();
+                if (input.isEmpty()) {
+                    errorLabel.setText("La valeur ne peut pas être vide");
+                    return;
+                }
+                try {
+                    int val = Integer.parseInt(input);
+                    if (val > 0 && val <= 100) {
+                        mainViewModel.updateSelectedActionValue(val);
+                        errorLabel.setText("");
+                        choosenActions.refresh(); // Mise à jour immédiate du texte dans la liste
+                    } else {
+                        errorLabel.setText("La valeur doit être entre 1 et 100");
+                    }
+                } catch (NumberFormatException e) {
+                    errorLabel.setText("Erreur : nombre entier attendu");
+                }
+            });
+        }
+        else if (selectedAction instanceof AbstractActionTurn turn) {
+            String dir = (selectedAction instanceof TurnLeftAction) ? "gauche" : "droite";
+            detailContent.getChildren().add(new Label("Angle vers la " + dir + " "));
+            valueField.setText(String.valueOf(turn.getAngle()));
+            unitLabel.setText(" degrés");
+
+            valueField.textProperty().addListener((obs, oldVal, newVal) -> {
+                String input = newVal.trim();
+                if (input.isEmpty()) {
+                    errorLabel.setText("L'angle ne peut pas être vide");
+                    return;
+                }
+                try {
+                    int val = Integer.parseInt(input);
+                    if (val >= 1 && val <= 180) {
+                        mainViewModel.updateSelectedActionValue(val);
+                        errorLabel.setText("");
+                        choosenActions.refresh();
+                    } else {
+                        errorLabel.setText("L'angle doit être compris entre 1° et 180°");
+                    }
+                } catch (NumberFormatException e) {
+                    errorLabel.setText("Erreur : angle invalide");
+                }
+            });
+        } else {
+            // Pour PEN_UP / PEN_DOWN
+            detailPane.setContent(new Label(selectedAction.displayName()));
+            return;
+        }
+
+        detailContent.getChildren().addAll(valueField, unitLabel);
+        layout.getChildren().addAll(detailContent, errorLabel);
+        detailPane.setContent(layout);
+    }
 
     private void beautify() {
-        this.catalog.setPadding(new Insets(16, 16, 12, 16));
-        this.choosenActions.setPadding(new Insets(16, 16, 12, 16));
-        this.catalogBox.setPadding(new Insets(16, 16, 12, 16));
-        this.choosenActionsBox.setPadding(new Insets(16, 16, 12, 16));
+        Insets listPadding = new Insets(16, 16, 12, 16);
+        this.catalog.setPadding(listPadding);
+        this.choosenActions.setPadding(listPadding);
+        this.catalogBox.setPadding(listPadding);
+        this.choosenActionsBox.setPadding(listPadding);
+
         this.sheetBox.setSpacing(15);
         this.sheetBox.setPadding(new Insets(10));
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
-//        this.sheetBox.setPrefWidth(470);
+
         this.detailPane.setCollapsible(false);
-        this.detailPane.setPrefHeight(100);
+        this.detailPane.setPrefHeight(130); // Espace suffisant pour le TextField + Message d'erreur
+
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        this.canvasContainer.setPrefSize(100, 100);
+        // Synchronisation parfaite avec la taille du canvas
+        this.canvasContainer.setPrefSize(canvas.getWidth(), canvas.getHeight());
+
         canvas.setLayoutX(0);
         canvas.setLayoutY(0);
-
     }
 
 
