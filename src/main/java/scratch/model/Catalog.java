@@ -23,7 +23,6 @@ public class Catalog {
     }
 
     public static Action getAction(int idx) {
-
         return (idx >= 0 && idx < actions.size()) ? actions.get(idx) : null;
     }
 

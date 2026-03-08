@@ -1,11 +1,30 @@
 package scratch.model;
 
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+
 public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
+
+    private final IntegerProperty angle = new SimpleIntegerProperty(90);
+
 
     public AbstractActionTurn(Pen pen) {
         super(pen);
-        setValue(90);
+        setValue(angle.get());
     }
+
+    public IntegerProperty angleProperty() { return angle; }
+
+    public int getAngle() { return angle.get(); }
+
+    public void setAngle(int value) {
+        if (value >= 1 && value <= 180) {
+            this.angle.set(value);
+            setValue(value);
+        }
+    }
+
+
 
 //    @Override
 //    public void setValue(int value) {

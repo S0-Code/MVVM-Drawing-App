@@ -10,6 +10,11 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import scratch.model.*;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.stream.Stream;
+
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
@@ -19,11 +24,30 @@ public class MainViewModel {
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
 
+    private final StringProperty errorMessage = new SimpleStringProperty("");
+
+    public StringProperty errorMessageProperty() { return errorMessage; }
+
+    private final StringProperty actionLabelText = new SimpleStringProperty("");
+    private final StringProperty unitLabelText = new SimpleStringProperty("");
+    private final StringProperty currentActionValue = new SimpleStringProperty("");
+
+    public StringProperty actionLabelTextProperty() {
+        return actionLabelText;
+    }
+
+    public StringProperty unitLabelTextProperty() {
+        return unitLabelText;
+    }
+
+    public StringProperty currentActionValueProperty() {
+        return currentActionValue;
+    }
+
 
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
-
         addListeners();
     }
 
@@ -41,7 +65,10 @@ public class MainViewModel {
             }
         });
 
-
+        choosenIndex.addListener((obs, oldIdx, newIdx) -> {
+            errorMessage.set("");
+            updateDetailTexts();
+        });
     }
 
     public BooleanBinding canUp() {
@@ -94,9 +121,6 @@ public class MainViewModel {
         return choosenIndex;
     }
 
-    public int getCatalogIndex() {
-        return catalogIndex.get();
-    }
 
     public IntegerProperty catalogIndexProperty() {
         return catalogIndex;
@@ -140,7 +164,9 @@ public class MainViewModel {
     public void clearActions(){
         if (choosenActions.nbChoosenActions() > 0) {
             choosenActions.clearActions();
+            choosenActions.resetCurrentindex();
         }
+
     }
 
     public void loadActionsOrReset(){
@@ -177,6 +203,118 @@ public class MainViewModel {
 
     public ReadOnlyIntegerProperty  getCurrentIndexProperty(){
         return choosenActions.currentIndexProperty();
+    }
+
+
+    public void updateSelectedActionValue(int newValue) {
+        int index = choosenIndex.get();
+        ObservableList<Action> actions = getChoosenActions();
+
+        if (index >= 0 && index < actions.size()) {
+            Action selectedAction = actions.get(index);
+
+            if (selectedAction instanceof MoveForwardAction move) {
+                move.setDistance(newValue);
+                move.setValue(newValue);
+            } else if (selectedAction instanceof AbstractActionTurn turn) {
+                turn.setAngle(newValue);
+                turn.setValue(newValue);
+            }
+
+            this.sheet.reset();
+            this.choosenActions.loadActionsOrReset();
+        }
+    }
+    public void openProgram(File file) {
+        clearActions();
+        sheet.reset();
+        try (Stream<String> lines = Files.lines(file.toPath())) {
+            lines.forEach(line -> {
+                choosenActions.addActionFromString(line);
+            });
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void saveProgram(File file) {
+        try {
+            Files.write(file.toPath(), choosenActions.toFileLines());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+    private void updateDetailTexts() {
+        int index = choosenIndex.get();
+        if (index < 0 || index >= getChoosenActions().size()) {
+            actionLabelText.set("");
+            unitLabelText.set("");
+            currentActionValue.set("");
+            return;
+        }
+
+        Action a = getChoosenActions().get(index);
+
+        // On utilise getName() défini dans AbstractAction
+        if (a instanceof MoveForwardAction move) {
+            actionLabelText.set(move.getName()); // "Avancer de "
+            unitLabelText.set(" pixels");
+            currentActionValue.set(String.valueOf(move.getDistance()));
+        } else if (a instanceof AbstractActionTurn turn) {
+            actionLabelText.set(turn.getName()); // "Angle vers la ..."
+            unitLabelText.set(" degrés");
+            currentActionValue.set(String.valueOf(turn.getAngle()));
+        } else {
+            // Actions sans paramètres
+            actionLabelText.set(a.displayName());
+            unitLabelText.set("");
+            currentActionValue.set("");
+        }
+    }
+
+    public void updateValueFromUI(String input) {
+        // 1. Récupérer l'action sélectionnée via l'index maintenu dans le ViewModel
+        int index = choosenIndex.get();
+        if (index < 0 || index >= getChoosenActions().size()) {
+            return;
+        }
+
+        Action selectedAction = getChoosenActions().get(index);
+
+        // 2. Validation du champ vide
+        if (input == null || input.trim().isEmpty()) {
+            errorMessage.set("La valeur ne peut pas être vide");
+            return;
+        }
+
+        try {
+            // 3. Tentative de conversion en nombre entier
+            int val = Integer.parseInt(input.trim());
+
+            // 4. Logique de validation métier selon le type d'action
+            if (selectedAction instanceof MoveForwardAction) {
+                if (val > 0 && val <= 100) {
+                    updateSelectedActionValue(val);
+                    errorMessage.set(""); // Efface l'erreur si valide
+                } else {
+                    errorMessage.set("La valeur doit être entre 1 et 100");
+                }
+            }
+            else if (selectedAction instanceof AbstractActionTurn) {
+                if (val >= 1 && val <= 180) {
+                    updateSelectedActionValue(val);
+                    errorMessage.set(""); // Efface l'erreur si valide
+                } else {
+                    errorMessage.set("L'angle doit être compris entre 1° et 180°");
+                }
+            }
+        } catch (NumberFormatException e) {
+            // Si l'utilisateur tape des lettres ou des symboles
+            errorMessage.set("Erreur : nombre entier attendu");
+        }
     }
 
 }

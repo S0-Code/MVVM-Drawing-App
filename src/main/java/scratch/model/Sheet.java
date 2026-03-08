@@ -15,7 +15,7 @@ public class Sheet {
         this.pen = pen;
         pen.positionProperty().addListener((obs, oldP, newP) -> {
             System.out.println("la sheet a capté un changement de position du pen");
-            if (pen.getPenIsDown())
+            if (pen.getPenIsDown().getValue())
                 addLine(new Line(oldP, newP));
         });
     }
