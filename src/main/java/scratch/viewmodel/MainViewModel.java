@@ -10,6 +10,11 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import scratch.model.*;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.stream.Stream;
+
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
@@ -43,7 +48,6 @@ public class MainViewModel {
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
-
         addListeners();
     }
 
@@ -117,9 +121,6 @@ public class MainViewModel {
         return choosenIndex;
     }
 
-    public int getCatalogIndex() {
-        return catalogIndex.get();
-    }
 
     public IntegerProperty catalogIndexProperty() {
         return catalogIndex;
@@ -163,7 +164,9 @@ public class MainViewModel {
     public void clearActions(){
         if (choosenActions.nbChoosenActions() > 0) {
             choosenActions.clearActions();
+            choosenActions.resetCurrentindex();
         }
+
     }
 
     public void loadActionsOrReset(){
@@ -202,6 +205,7 @@ public class MainViewModel {
         return choosenActions.currentIndexProperty();
     }
 
+
     public void updateSelectedActionValue(int newValue) {
         int index = choosenIndex.get();
         ObservableList<Action> actions = getChoosenActions();
@@ -221,6 +225,27 @@ public class MainViewModel {
             this.choosenActions.loadActionsOrReset();
         }
     }
+    public void openProgram(File file) {
+        clearActions();
+        sheet.reset();
+        try (Stream<String> lines = Files.lines(file.toPath())) {
+            lines.forEach(line -> {
+                choosenActions.addActionFromString(line);
+            });
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void saveProgram(File file) {
+        try {
+            Files.write(file.toPath(), choosenActions.toFileLines());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
 
     private void updateDetailTexts() {
         int index = choosenIndex.get();

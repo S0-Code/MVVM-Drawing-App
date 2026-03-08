@@ -11,12 +11,19 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     MoveForwardAction(Pen pen){
         super(pen);
         setName("Avancer de ");
-        setValue(distance.get());
+        setValue(30);
+        setType(Type.MOVE_FORWARD);
+    }
+    MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
+        super(moveForwardActionOriginal.getPen());
+        setName(moveForwardActionOriginal.getName());
+        setValue(moveForwardActionOriginal.getValue());
+        setType(moveForwardActionOriginal.getType());
     }
 
     @Override
     public Action copy() {
-        MoveForwardAction copy = new MoveForwardAction(this.pen);
+        MoveForwardAction copy = new MoveForwardAction(this.getPen());
         copy.setDistance(this.getDistance());
         copy.setValue(this.getValue());
         return copy;
@@ -39,7 +46,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     }
     @Override
     public void execute() {
-        pen.moveForward(getValue());
+        getPen().moveForward(getValue());
     }
 
 

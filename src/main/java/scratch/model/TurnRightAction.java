@@ -5,11 +5,18 @@ public class TurnRightAction extends AbstractActionTurn{
     public TurnRightAction(Pen pen) {
         super(pen);
         setName("Tourner à droite de ");
+        setType(Type.TURN_RIGHT);
+    }
+
+    public TurnRightAction(TurnRightAction TurnRightActionOriginal) {
+        super(TurnRightActionOriginal.getPen());
+        setName(TurnRightActionOriginal.getName());
+        setType(TurnRightActionOriginal.getType());
     }
 
     @Override
     public Action copy() {
-        TurnRightAction clone = new TurnRightAction(this.pen);
+        TurnRightAction clone = new TurnRightAction(this.getPen());
         clone.setAngle(this.getAngle());
         clone.setValue(this.getAngle());
         return clone;
@@ -17,6 +24,6 @@ public class TurnRightAction extends AbstractActionTurn{
 
     @Override
     public void execute() {
-        pen.turnRight(getValue());
+        getPen().turnRight(getValue());
     }
 }
