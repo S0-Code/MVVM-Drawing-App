@@ -1,0 +1,152 @@
+package scratch.model;
+
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Program {
+    private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
+
+    private ObservableList<Action> choosenActions = FXCollections.observableArrayList();
+
+    public ObservableList<Action> getchoosenActions() {
+        return FXCollections.unmodifiableObservableList(choosenActions);
+    }
+
+    public void addAction(int index) {
+        Action action = Catalog.getAction(index);
+        if (action != null) {
+            choosenActions.add(action.copy());
+        }
+    }
+
+    public void upAction(int index) {
+        if (index > 0 && index < choosenActions.size()) {
+            Action action = choosenActions.set(index, choosenActions.get(index - 1));
+            choosenActions.set(index - 1, action);
+        }
+    }
+
+    public void downAction(int index) {
+        if (index >= 0 && index < choosenActions.size() -1) {
+            Action action = choosenActions.set(index, choosenActions.get(index + 1));
+            choosenActions.set(index + 1, action);
+        }
+    }
+
+    public void duplicateAction(int index) {
+        Action action = choosenActions.get(index);
+        choosenActions.add(action.copy());
+    }
+
+    public void removeAction(int index) {
+        if (index >= 0 && index < choosenActions.size()) {
+            choosenActions.remove(index);
+        }
+    }
+
+    public void clearActions() {
+        choosenActions.clear();
+    }
+
+    public void next() {
+        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
+            Action action = choosenActions.get(currentIndex.get());
+            action.execute();
+            currentIndex.set(currentIndex.get() +1);
+        }
+
+    }
+
+    public void loadActionsOrReset() {
+        currentIndex.set(0);
+    }
+
+    public void execute() {
+        next();
+    }
+
+    public int nbChoosenActions() {
+        return choosenActions.size();
+    }
+
+    public ReadOnlyIntegerProperty currentIndexProperty() {
+        return currentIndex;
+    }
+
+    public void addActionFromString(String line) {
+        String[] parts = line.trim().split(";");
+        Type type = Type.valueOf(parts[0]);
+
+        switch (type) {
+            case MOVE_FORWARD ->  {
+                MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
+                MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_LEFT ->  {
+                TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
+                TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case TURN_RIGHT ->  {
+                TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
+                TurnRightAction copy = new TurnRightAction(actionFromCatalog);
+                copy.setValue(Integer.parseInt(parts[1]));
+                choosenActions.add(copy);
+            }
+            case PEN_UP -> {
+                PenUpAction actionFromCatalog = (PenUpAction) Catalog.getAction(3);
+                PenUpAction copy = new PenUpAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+            case PEN_DOWN -> {
+                PenDownAction actionFromCatalog = (PenDownAction) Catalog.getAction(4);
+                PenDownAction copy = new PenDownAction(actionFromCatalog);
+                choosenActions.add(copy);
+            }
+
+        }
+
+    }
+
+    public List<String> toFileLines() {
+        List<String> lines = new ArrayList<>();
+
+        for (Action action : choosenActions) {
+            lines.add(actionToString(action));
+        }
+
+        return lines;
+    }
+
+    private String actionToString(Action action) {
+        if (action instanceof MoveForwardAction moveForwardAction) {
+            return Type.MOVE_FORWARD + ";" + moveForwardAction.getValue();
+        }
+        if (action instanceof TurnLeftAction turnLeftAction) {
+            return Type.TURN_LEFT + ";" + turnLeftAction.getValue();
+        }
+        if (action instanceof TurnRightAction turnRightAction) {
+            return Type.TURN_RIGHT + ";" + turnRightAction.getValue();
+        }
+        if (action instanceof PenUpAction) {
+            return Type.PEN_UP + ";" + 0;
+        }
+        if (action instanceof PenDownAction) {
+            return Type.PEN_DOWN + ";" + 0;
+        }
+        throw new IllegalArgumentException("Action inconnue : " + action);
+
+    }
+    public void resetCurrentindex() {
+        currentIndex.set(-1);
+    }
+}
