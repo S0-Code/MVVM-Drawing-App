@@ -22,4 +22,9 @@ public class PenUpAction extends AbstractActionWithoutParameter{
     public Action copy() {
         return new PenUpAction(this);
     }
+
+    @Override
+    public void setValue(int newVal) {
+
+    }
 }

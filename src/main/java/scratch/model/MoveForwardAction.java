@@ -1,5 +1,7 @@
 package scratch.model;
 
+import javafx.beans.property.ReadOnlyIntegerProperty;
+
 public class MoveForwardAction extends AbstractActionWithParameter{
 
 
@@ -12,18 +14,23 @@ public class MoveForwardAction extends AbstractActionWithParameter{
 
     MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
         this(moveForwardActionOriginal.getPen());
-        setValue(moveForwardActionOriginal.getValue());
+        setValue(moveForwardActionOriginal.valueProperty().get());
     }
 
     @Override
     public void execute() {
-        getPen().moveForward(getValue());
+        getPen().moveForward(this.valueProperty().get());
     }
 
     @Override
     public Action copy() {
         return new MoveForwardAction(this);
     }
+
+//    @Override
+//    public ReadOnlyIntegerProperty valueProperty() {
+//        return super.valueProperty();
+//    }
 
 
 }

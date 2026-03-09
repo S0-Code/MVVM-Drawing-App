@@ -1,5 +1,6 @@
 package scratch.model;
 
+import javafx.beans.Observable;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -12,7 +13,9 @@ import java.util.List;
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
 
-    private ObservableList<Action> choosenActions = FXCollections.observableArrayList();
+    private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
+            item -> new Observable[]{item.valueProperty()}
+    );
 
     public ObservableList<Action> getchoosenActions() {
         return FXCollections.unmodifiableObservableList(choosenActions);
@@ -21,7 +24,9 @@ public class Program {
     public void addAction(int index) {
         Action action = Catalog.getAction(index);
         if (action != null) {
-            choosenActions.add(action.copy());
+            Action copy = action.copy();
+            choosenActions.add(copy);
+            System.out.println(copy == action);
         }
     }
 
@@ -129,13 +134,13 @@ public class Program {
 
     private String actionToString(Action action) {
         if (action instanceof MoveForwardAction moveForwardAction) {
-            return Type.MOVE_FORWARD + ";" + moveForwardAction.getValue();
+            return Type.MOVE_FORWARD + ";" + moveForwardAction.valueProperty();
         }
         if (action instanceof TurnLeftAction turnLeftAction) {
-            return Type.TURN_LEFT + ";" + turnLeftAction.getValue();
+            return Type.TURN_LEFT + ";" + turnLeftAction.valueProperty();
         }
         if (action instanceof TurnRightAction turnRightAction) {
-            return Type.TURN_RIGHT + ";" + turnRightAction.getValue();
+            return Type.TURN_RIGHT + ";" + turnRightAction.valueProperty();
         }
         if (action instanceof PenUpAction) {
             return Type.PEN_UP + ";" + 0;
@@ -148,5 +153,9 @@ public class Program {
     }
     public void resetCurrentindex() {
         currentIndex.set(-1);
+    }
+
+    public void updateActionValue(Action selectedAction, int newVal) {
+        selectedAction.setValue(newVal);
     }
 }

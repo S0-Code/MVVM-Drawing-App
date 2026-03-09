@@ -10,12 +10,12 @@ public class TurnLeftAction extends AbstractActionTurn {
 
     public TurnLeftAction(TurnLeftAction TurnLeftActionOriginal) {
         this(TurnLeftActionOriginal.getPen());
-        setValue(TurnLeftActionOriginal.getValue());
+        setValue(TurnLeftActionOriginal.valueProperty().get());
     }
 
     @Override
     public void execute() {
-        getPen().turnLeft(getValue());
+        getPen().turnLeft(this.valueProperty().get());
     }
 
     @Override

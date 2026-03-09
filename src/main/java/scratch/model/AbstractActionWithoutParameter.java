@@ -1,5 +1,8 @@
 package scratch.model;
 
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+
 public abstract class AbstractActionWithoutParameter extends AbstractAction {
     public AbstractActionWithoutParameter(Pen pen) {
         super(pen);
@@ -14,5 +17,10 @@ public abstract class AbstractActionWithoutParameter extends AbstractAction {
     @Override
     public void execute() {
 
+    }
+
+    @Override
+    public ReadOnlyIntegerProperty valueProperty() {
+        return null;
     }
 }
