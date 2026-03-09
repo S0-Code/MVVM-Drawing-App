@@ -203,7 +203,7 @@ public class MainViewModel {
     }
 
 
-    public void updateValue(Action selectedAction, int newValue) {
-        choosenActions.updateActionValue(selectedAction, newValue);
+    public void updateValue(int index, int newValue) {
+        choosenActions.updateActionValue(index, newValue);
     }
 }

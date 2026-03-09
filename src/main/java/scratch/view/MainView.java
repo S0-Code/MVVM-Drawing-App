@@ -84,7 +84,10 @@ public class MainView extends BorderPane {
     }
 
     private void configValue() {
+        actionValue.textProperty().addListener((obs, old, newVal) -> {
+            mainViewModel.updateValue(choosenActions.getSelectionModel().getSelectedIndex(), newVal == "" ? 0 : Integer.parseInt(newVal));
 
+        });
     }
 
 
@@ -319,6 +322,7 @@ public class MainView extends BorderPane {
             updateDetailPane(newAction);
         });
 
+
     }
 
     private File selectFile() {
@@ -365,11 +369,7 @@ public class MainView extends BorderPane {
 
 
 
-        actionValue.textProperty().addListener((obs, old, newVal) -> {
 
-            mainViewModel.updateValue(selectedAction, newVal == "" ? 0: Integer.parseInt(newVal));
-//            choosenActions.refresh();
-        });
 
 
 //        actionLabel.textProperty().bind(mainViewModel.actionLabelTextProperty());

@@ -14,7 +14,12 @@ public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
 
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
-            item -> new Observable[]{item.valueProperty()}
+            item -> {
+                if(item.valueProperty() != null)
+                    return new Observable[]{ item.valueProperty() };
+                else
+                    return new Observable[]{};
+            }
     );
 
     public ObservableList<Action> getchoosenActions() {
@@ -155,7 +160,8 @@ public class Program {
         currentIndex.set(-1);
     }
 
-    public void updateActionValue(Action selectedAction, int newVal) {
-        selectedAction.setValue(newVal);
+    public void updateActionValue(int index, int newVal) {
+        Action action = choosenActions.get(index);
+        action.setValue(newVal);
     }
 }
