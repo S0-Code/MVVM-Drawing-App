@@ -306,7 +306,7 @@ public class MainView extends BorderPane {
         detailContent.setAlignment(Pos.CENTER_LEFT);
 
         TextField valueField = new TextField();
-        valueField.setPrefWidth(60); // Un peu plus large pour le confort
+        valueField.setPrefWidth(60);
         Label unitLabel = new Label();
         Label errorLabel = new Label();
         errorLabel.setTextFill(Color.RED);
@@ -327,7 +327,7 @@ public class MainView extends BorderPane {
                     if (val > 0 && val <= 100) {
                         mainViewModel.updateSelectedActionValue(val);
                         errorLabel.setText("");
-                        choosenActions.refresh(); // Mise à jour immédiate du texte dans la liste
+                        choosenActions.refresh();
                     } else {
                         errorLabel.setText("La valeur doit être entre 1 et 100");
                     }
@@ -384,10 +384,9 @@ public class MainView extends BorderPane {
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
 
         this.detailPane.setCollapsible(false);
-        this.detailPane.setPrefHeight(130); // Espace suffisant pour le TextField + Message d'erreur
+        this.detailPane.setPrefHeight(130);
 
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        // Synchronisation parfaite avec la taille du canvas
         this.canvasContainer.setPrefSize(canvas.getWidth(), canvas.getHeight());
 
         canvas.setLayoutX(0);

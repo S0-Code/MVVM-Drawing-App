@@ -258,13 +258,12 @@ public class MainViewModel {
 
         Action a = getChoosenActions().get(index);
 
-        // On utilise getName() défini dans AbstractAction
         if (a instanceof MoveForwardAction move) {
-            actionLabelText.set(move.getName()); // "Avancer de "
+            actionLabelText.set(move.getName());
             unitLabelText.set(" pixels");
             currentActionValue.set(String.valueOf(move.getDistance()));
         } else if (a instanceof AbstractActionTurn turn) {
-            actionLabelText.set(turn.getName()); // "Angle vers la ..."
+            actionLabelText.set(turn.getName());
             unitLabelText.set(" degrés");
             currentActionValue.set(String.valueOf(turn.getAngle()));
         } else {
@@ -276,7 +275,6 @@ public class MainViewModel {
     }
 
     public void updateValueFromUI(String input) {
-        // 1. Récupérer l'action sélectionnée via l'index maintenu dans le ViewModel
         int index = choosenIndex.get();
         if (index < 0 || index >= getChoosenActions().size()) {
             return;
@@ -284,21 +282,18 @@ public class MainViewModel {
 
         Action selectedAction = getChoosenActions().get(index);
 
-        // 2. Validation du champ vide
         if (input == null || input.trim().isEmpty()) {
             errorMessage.set("La valeur ne peut pas être vide");
             return;
         }
 
         try {
-            // 3. Tentative de conversion en nombre entier
             int val = Integer.parseInt(input.trim());
 
-            // 4. Logique de validation métier selon le type d'action
             if (selectedAction instanceof MoveForwardAction) {
                 if (val > 0 && val <= 100) {
                     updateSelectedActionValue(val);
-                    errorMessage.set(""); // Efface l'erreur si valide
+                    errorMessage.set("");
                 } else {
                     errorMessage.set("La valeur doit être entre 1 et 100");
                 }
@@ -306,13 +301,12 @@ public class MainViewModel {
             else if (selectedAction instanceof AbstractActionTurn) {
                 if (val >= 1 && val <= 180) {
                     updateSelectedActionValue(val);
-                    errorMessage.set(""); // Efface l'erreur si valide
+                    errorMessage.set("");
                 } else {
                     errorMessage.set("L'angle doit être compris entre 1° et 180°");
                 }
             }
         } catch (NumberFormatException e) {
-            // Si l'utilisateur tape des lettres ou des symboles
             errorMessage.set("Erreur : nombre entier attendu");
         }
     }

@@ -11,7 +11,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     MoveForwardAction(Pen pen){
         super(pen);
         setName("Avancer de ");
-        setValue(30);
+        setValue(distance.get());
         setType(Type.MOVE_FORWARD);
     }
     MoveForwardAction(MoveForwardAction moveForwardActionOriginal) {
