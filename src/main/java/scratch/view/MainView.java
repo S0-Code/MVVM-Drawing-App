@@ -50,6 +50,7 @@ public class MainView extends BorderPane {
 
     private final TitledPane detailPane = new TitledPane();
     private final TextField actionValue = new TextField("");
+    private final Label errValue = new Label("");
 
     private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10);
 
@@ -86,7 +87,6 @@ public class MainView extends BorderPane {
     private void configValue() {
         actionValue.textProperty().addListener((obs, old, newVal) -> {
             mainViewModel.updateValue(choosenActions.getSelectionModel().getSelectedIndex(), newVal == "" ? 0 : Integer.parseInt(newVal));
-
         });
     }
 
@@ -118,8 +118,18 @@ public class MainView extends BorderPane {
                 buttonBoxMiddle,
                 detailPane
         );
+        configErrorLabel();
     }
 
+    private void configErrorLabel() {
+        errValue.setVisible(false);
+        errValue.setManaged(false);
+        errValue.setTextFill(Color.INDIANRED);
+
+        errValue.visibleProperty().bind(mainViewModel.currentValueValidProperty().not());
+        errValue.managedProperty().bind(errValue.visibleProperty());
+        errValue.textProperty().bind(mainViewModel.errorTextProperty());
+    }
 
 
     private void configRight() {
@@ -357,30 +367,13 @@ public class MainView extends BorderPane {
             actionValue.setPrefWidth(60);
             actionValue.setPrefWidth(60);
             Label unitLabel = new Label();
-            Label errorLabel = new Label();
-            errorLabel.setTextFill(Color.RED);
 
             actionValue.requestFocus();
             actionValue.selectAll();
 
             detailContent.getChildren().addAll(actionLabel, actionValue, unitLabel);
-            detailPane.setContent(new VBox(5, detailContent, errorLabel));
+            detailPane.setContent(new VBox(5, detailContent, errValue));
         }
-
-
-
-
-
-
-//        actionLabel.textProperty().bind(mainViewModel.actionLabelTextProperty());
-//        unitLabel.textProperty().bind(mainViewModel.unitLabelTextProperty());
-//        errorLabel.textProperty().bind(mainViewModel.errorMessageProperty());
-//
-//        valueField.setText(mainViewModel.currentActionValueProperty().get());
-
-
-
-
 
     }
 

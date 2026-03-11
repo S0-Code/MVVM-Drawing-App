@@ -13,11 +13,14 @@ import scratch.model.*;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
+    private final StringProperty errorText = new SimpleStringProperty("");
+    private final BooleanProperty currentValueValid = new SimpleBooleanProperty(true);
 
     private final Program choosenActions;
     private final Sheet sheet;
@@ -43,6 +46,22 @@ public class MainViewModel {
                 else
                     executeOrNext.setValue("Suivant");
             }
+        });
+        this.choosenIndex.addListener((obs, oldIndex, newIndex)->{
+            errorText.unbind();
+            currentValueValid.unbind();
+
+            int index = newIndex.intValue();
+
+            if (index < 0 || index >= choosenActions.getchoosenActions().size()) {
+                errorText.set("");
+                currentValueValid.set(true);
+            } else {
+                Action currentAction = choosenActions.getchoosenActions().get(newIndex.intValue());
+                errorText.bind(currentAction.validate());
+                currentValueValid.bind(currentAction.isValidValueProperty());
+            }
+
         });
 
 
@@ -205,5 +224,14 @@ public class MainViewModel {
 
     public void updateValue(int index, int newValue) {
         choosenActions.updateActionValue(index, newValue);
+    }
+
+
+    public ReadOnlyStringProperty errorTextProperty() {
+        return errorText;
+    }
+
+    public ReadOnlyBooleanProperty currentValueValidProperty() {
+        return currentValueValid;
     }
 }

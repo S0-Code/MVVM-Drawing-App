@@ -14,6 +14,8 @@ public class PenDownAction extends AbstractActionWithoutParameter{
 
     }
 
+
+
     @Override
     public void execute() {
         getPen().penDown();

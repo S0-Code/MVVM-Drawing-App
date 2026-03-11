@@ -13,6 +13,8 @@ public class PenUpAction extends AbstractActionWithoutParameter{
 
     }
 
+
+
     @Override
     public void execute() {
         getPen().penUp();
