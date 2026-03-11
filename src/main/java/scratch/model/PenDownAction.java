@@ -14,6 +14,8 @@ public class PenDownAction extends AbstractActionWithoutParameter{
 
     }
 
+
+
     @Override
     public void execute() {
         getPen().penDown();
@@ -22,5 +24,10 @@ public class PenDownAction extends AbstractActionWithoutParameter{
     @Override
     public Action copy() {
         return new PenDownAction(this);
+    }
+
+    @Override
+    public void setValue(int newVal) {
+
     }
 }

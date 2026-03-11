@@ -49,6 +49,8 @@ public class MainView extends BorderPane {
             sheetTitle = new Label("Scène");
 
     private final TitledPane detailPane = new TitledPane();
+    private final TextField actionValue = new TextField("");
+    private final Label errValue = new Label("");
 
     private final VBox catalogBox = new VBox(10), choosenActionsBox = new VBox(10);
 
@@ -62,8 +64,10 @@ public class MainView extends BorderPane {
     private final HBox buttonBoxRight = new HBox(10);
 
 
+
     public MainView(MainViewModel mainViewModel) {
         this.mainViewModel = mainViewModel;
+        configValue();
         configTop();
         configLeft();
         configMiddle();
@@ -80,6 +84,11 @@ public class MainView extends BorderPane {
         beautify();
     }
 
+    private void configValue() {
+        actionValue.textProperty().addListener((obs, old, newVal) -> {
+            mainViewModel.updateValue(choosenActions.getSelectionModel().getSelectedIndex(), newVal == "" ? 0 : Integer.parseInt(newVal));
+        });
+    }
 
 
     private void configTop() {
@@ -109,8 +118,18 @@ public class MainView extends BorderPane {
                 buttonBoxMiddle,
                 detailPane
         );
+        configErrorLabel();
     }
 
+    private void configErrorLabel() {
+        errValue.setVisible(false);
+        errValue.setManaged(false);
+        errValue.setTextFill(Color.INDIANRED);
+
+        errValue.visibleProperty().bind(mainViewModel.currentValueValidProperty().not());
+        errValue.managedProperty().bind(errValue.visibleProperty());
+        errValue.textProperty().bind(mainViewModel.errorTextProperty());
+    }
 
 
     private void configRight() {
@@ -309,6 +328,11 @@ public class MainView extends BorderPane {
         this.mainViewModel.getCurrentIndexProperty().addListener((observable, oldValue, newValue) -> {
             this.choosenActions.getSelectionModel().select(newValue.intValue());
         });
+        this.choosenActions.getSelectionModel().selectedItemProperty().addListener((obs, oldAction, newAction) -> {
+            updateDetailPane(newAction);
+        });
+
+
     }
 
     private File selectFile() {
@@ -327,24 +351,52 @@ public class MainView extends BorderPane {
         return file;
     }
 
+    private void updateDetailPane(Action selectedAction){
+        if (selectedAction == null) {
+            String name = "(aucune sélection)";
+            detailPane.setContent(new Label(name));
+        } else if ((selectedAction.valueProperty() == null)) {
+            String name = selectedAction.displayName();
+            detailPane.setContent(new Label(name));
+        }else {
+            HBox detailContent = new HBox(10);
+            detailContent.setAlignment(Pos.CENTER_LEFT);
 
+            Label actionLabel = new Label(selectedAction.displayName());
+            actionValue.setText(String.valueOf(selectedAction.valueProperty().get()));
+            actionValue.setPrefWidth(60);
+            actionValue.setPrefWidth(60);
+            Label unitLabel = new Label();
+
+            actionValue.requestFocus();
+            actionValue.selectAll();
+
+            detailContent.getChildren().addAll(actionLabel, actionValue, unitLabel);
+            detailPane.setContent(new VBox(5, detailContent, errValue));
+        }
+
+    }
 
     private void beautify() {
-        this.catalog.setPadding(new Insets(16, 16, 12, 16));
-        this.choosenActions.setPadding(new Insets(16, 16, 12, 16));
-        this.catalogBox.setPadding(new Insets(16, 16, 12, 16));
-        this.choosenActionsBox.setPadding(new Insets(16, 16, 12, 16));
+        Insets listPadding = new Insets(16, 16, 12, 16);
+        this.catalog.setPadding(listPadding);
+        this.choosenActions.setPadding(listPadding);
+        this.catalogBox.setPadding(listPadding);
+        this.choosenActionsBox.setPadding(listPadding);
+
         this.sheetBox.setSpacing(15);
         this.sheetBox.setPadding(new Insets(10));
         this.sheetBox.setAlignment(Pos.TOP_CENTER);
-//        this.sheetBox.setPrefWidth(470);
+
         this.detailPane.setCollapsible(false);
-        this.detailPane.setPrefHeight(100);
+        this.detailPane.setPrefHeight(130);
+        this.detailPane.setPrefHeight(130);
+
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
-        this.canvasContainer.setPrefSize(100, 100);
+        this.canvasContainer.setPrefSize(canvas.getWidth(), canvas.getHeight());
+
         canvas.setLayoutX(0);
         canvas.setLayoutY(0);
-
     }
 
 
