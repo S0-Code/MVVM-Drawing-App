@@ -1,111 +1,214 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-class Pen {
-- position : Point
-- direction : int
-+move_forward(dist : int)
-+turn_left(angle : int)
-+turn_right((angle : int)
-+pen_up()
-+pen_down()
+top to bottom direction
+
+class AbstractAction {
+  - type: Type
+  - name: String
+  - pen: Pen
+  + getType(): Type
+  + setName(String): void
+  + toString(): String
+  + execute(): void
+  + getPen(): Pen
+  + setType(Type): void
+  + getName(): String
 }
 
-Interface Action {
-+execute();
+class AbstractActionTurn {
+  - validationMessage: ReadOnlyStringWrapper
+  - MIN_VALUE: int
+  - MAX_VALUE: int
+  + isValidValueProperty(): BooleanBinding
+  + validate(): ReadOnlyStringProperty
 }
 
-class MoveForwardAction extends AbstractActionWithParameter {
--distance : int = 30
-+MoveForwardAction(pen : Pen)
-+execute()
-}
-class TurnLeftAction extends AbstractActionWithParameter {
--angle : int = 90
-+TurnLeftAction(pen : Pen)
-+execute
-}
-class TurnRightAction extends AbstractActionWithParameter {
--angle : int = 90
-+TurnRightAction(pen : Pen)
-+execute
-}
-class PenUpAction extends AbstractActionWithoutParameter {
-
-+PenUpAction(pen : Pen)
-+execute
-}
-class PenDownAction extends AbstractActionWithoutParameter {
-+PenDownAction(pen : Pen)
-+execute
+class AbstractActionWithParameter {
+  - value: IntegerProperty
+  + displayName(): String
+  + valueProperty(): ReadOnlyIntegerProperty
+  + execute(): void
+  + displayWithValue(): String
+  + toString(): String
+  + setValue(int): void
 }
 
-
-abstract class AbstractAction implements Action {
--Pen pen
-+execute()
-}
-abstract class AbstractActionWithParameter extends AbstractAction {
-value : int
-+setValue(value : int)
-+execute()
+class AbstractActionWithoutParameter {
+  - validationMessage: ReadOnlyStringWrapper
+  + displayName(): String
+  + validate(): ReadOnlyStringProperty
+  + valueProperty(): ReadOnlyIntegerProperty
+  + displayWithValue(): String
+  + isValidValueProperty(): BooleanBinding
 }
 
-abstract class AbstractActionWithoutParameter extends AbstractAction {
-+execute()
+interface Action {
+  + execute(): void
+  + displayName(): String
+  + copy(): Action
+  + isValidValueProperty(): BooleanBinding
+  + setValue(int): void
+  + validate(): ReadOnlyStringProperty
+  + displayWithValue(): String
+  + valueProperty(): ReadOnlyIntegerProperty
+}
+
+class Catalog {
+  - pen: Pen
+  - actions: ObservableList<Action>
+  + getPen(): Pen
+  + getAction(int): Action?
+  + getActions(): ObservableList<Action>
 }
 
 class Line {
--departPoint : Point
--destPoint : Point
+  - departPoint: Point
+  - destPoint: Point
+  + getCoordinates(): double[]
+}
+
+class MoveForwardAction {
+  - MAX_VALUE: int
+  - validationMessage: ReadOnlyStringWrapper
+  - MIN_VALUE: int
+  + copy(): Action
+  + isValidValueProperty(): BooleanBinding
+  + execute(): void
+  + validate(): ReadOnlyStringProperty
+}
+
+class Pen {
+  - position: ObjectProperty<Point>
+  - penIsDown: Boolean
+  - angle: DoubleProperty
+  + turnLeft(double): void
+  + setAngle(double): void
+  + setPosition(Point): void
+  + positionProperty(): ObjectProperty<Point>
+  + penUp(): void
+  + penDown(): void
+  + moveForward(int): void
+  + getPenIsDown(): Boolean
+  + getAngle(): double
+  + angleProperty(): ReadOnlyDoubleProperty
+  + getX(): double
+  + getY(): double
+  + getPosition(): Point
+  + turnRight(double): void
+}
+
+class PenDownAction {
+  + execute(): void
+  + setValue(int): void
+  + copy(): Action
+}
+
+class PenUpAction {
+  + copy(): Action
+  + execute(): void
+  + setValue(int): void
+}
+
+class Point {
+  - x: double
+  - y: double
+  + getY(): double
+  + toString(): String
+  + getX(): double
+}
+
+class Program {
+  - currentIndex: IntegerProperty
+  - choosenActions: ObservableList<Action>
+  + upAction(int): void
+  - actionToString(Action): String
+  + clearActions(): void
+  + downAction(int): void
+  + getchoosenActions(): ObservableList<Action>
+  + resetCurrentindex(): void
+  + removeAction(int): void
+  + nbChoosenActions(): int
+  + currentIndexProperty(): ReadOnlyIntegerProperty
+  + toFileLines(): List<String>
+  + next(): void
+  + duplicateAction(int): void
+  + updateActionValue(int, int): void
+  + addAction(int): void
+  + execute(): void
+  + loadActionsOrReset(): void
+  + addActionFromString(String): void
 }
 
 class Sheet {
--pen : Pen
--lines : List<Line>
-+addLine(line : Line)
-+Sheet()
-+reset()
+  - lines: ObservableList<Line>
+  - pen: Pen
+  + addLine(Line): void
+  + penAngleProperty(): ReadOnlyDoubleProperty
+  + penPositionProperty(): ReadOnlyObjectProperty<Point>
+  + getLines(): ObservableList<Line>
+  + penPosition(): Point
+  + reset(): void
 }
 
-abstract class AbstractActionList {
--actions : List<Action>
+class TurnLeftAction {
+  + copy(): Action
+  + execute(): void
 }
 
-class Catalogue extends AbstractActionList{
--action1
--action2
--action3
--action4
--action5
-}
-class Program extends AbstractActionList{
-+addAction(index : int)
-+upAction(index : int)
-+downAction(index : int)
-+duplicate(index : int)
-+remove(index : int)
-+clear()
-+next()
-+load()
-+execute()
-}
-class Point {
--x : int
--y : int
+class TurnRightAction {
+  + execute(): void
+  + copy(): Action
 }
 
+enum Type {
+  PEN_UP
+  TURN_LEFT
+  TURN_RIGHT
+  MOVE_FORWARD
+  PEN_DOWN
+}
 
-MoveForwardAction --> Pen : receiver
-TurnLeftAction --> Pen : receiver
-TurnRightAction --> Pen : receiver
-PenUpAction --> Pen : receiver
-PenDownAction --> Pen : receiver
+' =========================
+' Héritage / implémentation
+' =========================
+AbstractAction                  ..|> Action
+AbstractActionTurn              --|> AbstractActionWithParameter
+AbstractActionWithParameter     --|> AbstractAction
+AbstractActionWithoutParameter  --|> AbstractAction
+MoveForwardAction               --|> AbstractActionWithParameter
+PenDownAction                   --|> AbstractActionWithoutParameter
+PenUpAction                     --|> AbstractActionWithoutParameter
+TurnLeftAction                  --|> AbstractActionTurn
+TurnRightAction                 --|> AbstractActionTurn
 
-Pen <--> Sheet : compose
-AbstractActionList o-- "0..*" Action : invoker
+' =========================
+' Associations métier ajoutées
+' =========================
 
+' Les actions utilisent Pen comme receiver
+AbstractAction --> Pen : receiver
+
+' Les collections d’actions
+Catalog o-- "0..*" Action : contains
+Program o-- "0..*" Action : contains
+
+' Feuille et lignes
 Sheet *-- "0..*" Line : contains
 
+' Une ligne est définie par 2 points
 Line *-- "2" Point : contains
+
+' Sheet possède un Pen
+Sheet *-- Pen : compose
+
+' Catalog référence aussi un Pen
+Catalog --> Pen : uses
+
+' AbstractAction utilise Type
+AbstractAction --> Type
+
+' Pen utilise Point pour sa position
+Pen --> Point : position
+
 @enduml
