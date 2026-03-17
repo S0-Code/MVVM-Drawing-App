@@ -25,7 +25,7 @@ class AbstractActionTurn {
 }
 
 class AbstractActionWithParameter {
-  - value: IntegerProperty
+  - value: ObjectProperty<VariableOrLitteral>
   + displayName(): String
   + valueProperty(): ReadOnlyIntegerProperty
   + execute(): void
@@ -110,6 +110,50 @@ class PenUpAction {
   + setValue(int): void
 }
 
+Interface VariableOrLitteral {
+    + resolve()
+}
+
+
+class Variable {
+    -var_name : StringProperty
+    -value : IntegerProperty
+
+    +resolve()
+}
+class Litteral {
+    -value : IntegerProperty
+    +resolve()
+
+}
+
+class VarDeclaration {
+    + setVarName()
+    + execute()
+}
+
+class VarAssignment {
+    + VarAssignment(variable :Variable)
+    + setValue()
+    + execute()
+}
+
+class IncrementVariable {
+    + IncrementVariable(variable :Variable))
+    + increment() : void
+    + decrement() : void
+    + execute()
+}
+
+class Repeat {
+    - actions : List<Action>
+    + execute()
+}
+
+class EndRepeat {
+    +execute()
+}
+
 class Point {
   - x: double
   - y: double
@@ -119,6 +163,7 @@ class Point {
 }
 
 class Program {
+  - var_memory : Map<String, int>
   - currentIndex: IntegerProperty
   - choosenActions: ObservableList<Action>
   + upAction(int): void
@@ -181,6 +226,14 @@ PenDownAction                   --|> AbstractActionWithoutParameter
 PenUpAction                     --|> AbstractActionWithoutParameter
 TurnLeftAction                  --|> AbstractActionTurn
 TurnRightAction                 --|> AbstractActionTurn
+VarDeclaration                  --|> AbstractActionWithParameter
+VarAssignment                   --|> AbstractActionWithParameter
+Repeat                          --|> AbstractActionWithParameter
+EndRepeat                       --|> AbstractAction
+IncrementVariable               --|> AbstractAction
+Variable                        ..|> VariableOrLitteral
+Litteral                        ..|> VariableOrLitteral
+
 
 ' =========================
 ' Associations métier ajoutées
@@ -210,5 +263,6 @@ AbstractAction --> Type
 
 ' Pen utilise Point pour sa position
 Pen --> Point : position
+
 
 @enduml
