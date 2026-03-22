@@ -92,6 +92,14 @@ public class MainViewModel {
         return Bindings.isEmpty(getChoosenActions()).not().and(choosenActions.isValidProgramProperty());
     }
 
+    public BooleanBinding canClear() {
+        return Bindings.isEmpty(getChoosenActions()).not();
+    }
+
+    public BooleanBinding canDuplicate(){
+        return choosenIndex.greaterThanOrEqualTo(0);
+    }
+
     public ReadOnlyStringProperty loadOrReset() {
         return loadOrReset;
     }
@@ -167,15 +175,24 @@ public class MainViewModel {
     }
 
     public void loadActionsOrReset(){
-        if (choosenActions.nbChoosenActions() > 0) {
-            this.sheet.reset();
-            choosenActions.loadActionsOrReset();
+        if (loadOrReset.get().equals("Réinitialiser") ){
+            choosenActions.resetCurrentindex();
+            executeOrNext.set("Exécuter");
+            sheet.reset();
+        }else {
+            choosenActions.loadActions();
+            sheet.reset();
         }
 
     }
 
     public void execute(){
-        choosenActions.execute();
+        if (executeOrNext.get().equals("Exécuter")){
+            executeOrNext.setValue("Suivant");
+        }else {
+            choosenActions.execute();
+        }
+
     }
 
     public ObservableList<Action> getCatalogActions() {
@@ -193,6 +210,14 @@ public class MainViewModel {
    public ReadOnlyObjectProperty<Point> penPositionProperty() {
         return sheet.penPositionProperty();
    }
+
+    public ReadOnlyDoubleProperty getXPositionProperty() {
+        return sheet.penPositionProperty().get().getX();
+    }
+
+    public ReadOnlyDoubleProperty getYPositionProperty() {
+        return sheet.penPositionProperty().get().getY();
+    }
 
     public ReadOnlyDoubleProperty penAngleProperty() {
         return sheet.penAngleProperty();
