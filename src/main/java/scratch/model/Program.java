@@ -174,13 +174,13 @@ public class Program {
 
     private String actionToString(Action action) {
         if (action instanceof MoveForwardAction moveForwardAction) {
-            return Type.MOVE_FORWARD + ";" + moveForwardAction.valueProperty();
+            return Type.MOVE_FORWARD + ";" + moveForwardAction.valueProperty().get();
         }
         if (action instanceof TurnLeftAction turnLeftAction) {
-            return Type.TURN_LEFT + ";" + turnLeftAction.valueProperty();
+            return Type.TURN_LEFT + ";" + turnLeftAction.valueProperty().get();
         }
         if (action instanceof TurnRightAction turnRightAction) {
-            return Type.TURN_RIGHT + ";" + turnRightAction.valueProperty();
+            return Type.TURN_RIGHT + ";" + turnRightAction.valueProperty().get();
         }
         if (action instanceof PenUpAction) {
             return Type.PEN_UP + ";" + 0;
