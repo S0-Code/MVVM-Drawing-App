@@ -1,10 +1,9 @@
 package scratch.model;
 
 import javafx.beans.Observable;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ReadOnlyIntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
 import java.util.ArrayList;
@@ -12,7 +11,7 @@ import java.util.List;
 
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
-
+    private BooleanProperty isValidProgram = new SimpleBooleanProperty(true);
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
             item -> {
                 if(item.valueProperty() != null)
@@ -21,6 +20,42 @@ public class Program {
                     return new Observable[]{};
             }
     );
+    public Program() {
+        choosenActions.addListener((ListChangeListener<Action>) change -> {
+            isValidProgram.set(validateProgram());
+        });
+    }
+
+    private boolean validateProgram() {
+        boolean penIsDown = true;
+        boolean errorInValue = false;
+        int index = 0;
+        while (index < choosenActions.size() && !errorInValue ) {
+            Action action = choosenActions.get(index);
+            if (action.getType().equals(Type.PEN_UP)) {
+                if (!penIsDown)
+                    return false;
+                else
+                    penIsDown = false;
+            }
+            if (action.getType().equals(Type.PEN_DOWN)) {
+                if (penIsDown)
+                    return false;
+                else
+                    penIsDown = true;
+            }
+
+            if (!action.isValidValueProperty().get())
+                errorInValue = true;
+
+            ++index;
+        }
+        return !errorInValue;
+
+    }
+    public ReadOnlyBooleanProperty isValidProgramProperty() {
+        return isValidProgram;
+    }
 
     public ObservableList<Action> getchoosenActions() {
         return FXCollections.unmodifiableObservableList(choosenActions);

@@ -22,6 +22,7 @@ public class MainViewModel {
     private final StringProperty errorText = new SimpleStringProperty("");
     private final BooleanProperty currentValueValid = new SimpleBooleanProperty(true);
 
+
     private final Program choosenActions;
     private final Sheet sheet;
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
@@ -88,7 +89,7 @@ public class MainViewModel {
     }
 
     public BooleanBinding canLoad() {
-        return Bindings.isEmpty(getChoosenActions()).not();
+        return Bindings.isEmpty(getChoosenActions()).not().and(choosenActions.isValidProgramProperty());
     }
 
     public ReadOnlyStringProperty loadOrReset() {
@@ -234,4 +235,5 @@ public class MainViewModel {
     public ReadOnlyBooleanProperty currentValueValidProperty() {
         return currentValueValid;
     }
+
 }
