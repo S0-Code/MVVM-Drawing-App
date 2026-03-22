@@ -18,6 +18,7 @@ public abstract class AbstractAction implements Action{
         return pen;
     }
 
+
     public Type getType() {
         return type;
     }

@@ -13,5 +13,6 @@ public interface Action {
      ReadOnlyIntegerProperty valueProperty();
     void setValue(int newVal);
     ReadOnlyStringProperty validate();
+    Type getType();
 
 }
