@@ -1,0 +1,80 @@
+@startuml
+title Architecture MVVM - Scratch App
+
+package model {
+
+interface Action {
+    +execute()
+}
+
+abstract class AbstractAction {
+    -pen
+    +execute()
+}
+
+abstract class AbstractActionWithParameter {
+    -value : int
+    +setValue(value : int)
+}
+
+abstract class AbstractActionWithoutParameter
+
+abstract class AbstractActionTurn {
+    -angle : int
+}
+
+class MoveForwardAction
+class TurnLeftAction
+class TurnRightAction
+class PenUpAction
+class PenDownAction
+
+' héritage principal
+Action <|-- AbstractAction
+AbstractAction <|-- AbstractActionWithParameter
+AbstractAction <|-- AbstractActionWithoutParameter
+AbstractActionWithParameter <|-- AbstractActionTurn
+
+' actions concrètes
+AbstractActionWithParameter <|-- MoveForwardAction
+AbstractActionTurn <|-- TurnLeftAction
+AbstractActionTurn <|-- TurnRightAction
+AbstractActionWithoutParameter <|-- PenUpAction
+AbstractActionWithoutParameter <|-- PenDownAction
+
+}
+
+package viewmodel {
+
+class MainViewModel {
+    -choosenActions
+    -choosenIndex
+    -errorText
+    +addAction()
+    +removeAction()
+    +validate()
+}
+
+}
+
+package view {
+
+class MainView
+class ProgramView
+class CatalogView
+class SheetView
+class ActionCell
+
+}
+
+' Relations MVVM
+
+MainView --> MainViewModel
+ProgramView --> MainViewModel
+CatalogView --> MainViewModel
+SheetView --> MainViewModel
+ActionCell --> MainViewModel
+
+MainViewModel --> Action
+
+@enduml

@@ -66,7 +66,6 @@ public class Program {
         if (action != null) {
             Action copy = action.copy();
             choosenActions.add(copy);
-            System.out.println(copy == action);
         }
     }
 
@@ -108,8 +107,9 @@ public class Program {
 
     }
 
-    public void loadActionsOrReset() {
+    public void loadActions() {
         currentIndex.set(0);
+
     }
 
     public void execute() {
@@ -173,22 +173,13 @@ public class Program {
     }
 
     private String actionToString(Action action) {
-        if (action instanceof MoveForwardAction moveForwardAction) {
-            return Type.MOVE_FORWARD + ";" + moveForwardAction.valueProperty().get();
+
+        if (action.getType().equals(Type.PEN_UP) || action.getType().equals(Type.PEN_DOWN)) {
+            return action.getType() + ";" + 0;
         }
-        if (action instanceof TurnLeftAction turnLeftAction) {
-            return Type.TURN_LEFT + ";" + turnLeftAction.valueProperty().get();
+        else {
+            return action.getType() + ";" + action.valueProperty().get();
         }
-        if (action instanceof TurnRightAction turnRightAction) {
-            return Type.TURN_RIGHT + ";" + turnRightAction.valueProperty().get();
-        }
-        if (action instanceof PenUpAction) {
-            return Type.PEN_UP + ";" + 0;
-        }
-        if (action instanceof PenDownAction) {
-            return Type.PEN_DOWN + ";" + 0;
-        }
-        throw new IllegalArgumentException("Action inconnue : " + action);
 
     }
     public void resetCurrentindex() {
@@ -199,4 +190,5 @@ public class Program {
         Action action = choosenActions.get(index);
         action.setValue(newVal);
     }
+
 }
