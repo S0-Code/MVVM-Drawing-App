@@ -112,10 +112,11 @@ public class MainViewModel {
         return Bindings.createBooleanBinding(() -> {
                     int idx = choosenActions.currentIndexProperty().get();
                     int size = choosenActions.getchoosenActions().size();
-                    return idx >= 0 && idx < size;
+                    return idx >= 0 && idx < size && !choosenActions.changedWhileExecutingProperty().get();
                 },
                 choosenActions.currentIndexProperty(),
-                choosenActions.getchoosenActions());
+                choosenActions.getchoosenActions(),
+                choosenActions.changedWhileExecutingProperty());
     }
 
     private int getChoosenIndex() {

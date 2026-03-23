@@ -12,6 +12,8 @@ import java.util.List;
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
     private BooleanProperty isValidProgram = new SimpleBooleanProperty(true);
+    private BooleanProperty isExecuting = new SimpleBooleanProperty(false);
+    private final BooleanProperty changedWhileExecuting = new SimpleBooleanProperty(false);
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
             item -> {
                 if(item.valueProperty() != null)
@@ -23,6 +25,16 @@ public class Program {
     public Program() {
         choosenActions.addListener((ListChangeListener<Action>) change -> {
             isValidProgram.set(validateProgram());
+            if (isExecuting.get()) {
+                changedWhileExecuting.set(true);
+            }
+        });
+        currentIndex.addListener((obs, oldVal, newVal) -> {
+            if(newVal.intValue() < 0 || newVal.intValue() >= choosenActions.size()) {
+                isExecuting.set(false);
+            } else {
+                isExecuting.set(true);
+            }
         });
     }
 
@@ -60,7 +72,9 @@ public class Program {
     public ObservableList<Action> getchoosenActions() {
         return FXCollections.unmodifiableObservableList(choosenActions);
     }
-
+    public ObservableList<Action> choosenActionsProperty() {
+        return choosenActions;
+    }
     public void addAction(int index) {
         Action action = Catalog.getAction(index);
         if (action != null) {
@@ -109,6 +123,7 @@ public class Program {
 
     public void loadActions() {
         currentIndex.set(0);
+        changedWhileExecuting.set(false);
 
     }
 
@@ -184,11 +199,21 @@ public class Program {
     }
     public void resetCurrentindex() {
         currentIndex.set(-1);
+        changedWhileExecuting.set(false);
+
     }
 
     public void updateActionValue(int index, int newVal) {
         Action action = choosenActions.get(index);
         action.setValue(newVal);
+    }
+
+    public ReadOnlyBooleanProperty isExecutingProperty() {
+        return isExecuting;
+    }
+
+    public ReadOnlyBooleanProperty changedWhileExecutingProperty() {
+        return changedWhileExecuting;
     }
 
 }
