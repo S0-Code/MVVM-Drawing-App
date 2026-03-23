@@ -1,11 +1,9 @@
 package scratch.model;
 
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ReadOnlyIntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.*;
 
 public abstract class AbstractActionWithParameter extends AbstractAction{
-    private final IntegerProperty value = new SimpleIntegerProperty();
+    private final ObjectProperty<VariableOrLitteral> value = new SimpleObjectProperty<>();
 
     public AbstractActionWithParameter(Pen pen) {
         super(pen);
@@ -20,13 +18,14 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
     }
 
     @Override
-    public void setValue(int value) {
+    public void setValue(VariableOrLitteral value) {
         this.value.set(value);
-    };
+    }
     @Override
-    public ReadOnlyIntegerProperty valueProperty() {
+    public ObjectProperty<VariableOrLitteral> valueProperty() {
         return value;
     }
+
 
     @Override
     public void execute() {

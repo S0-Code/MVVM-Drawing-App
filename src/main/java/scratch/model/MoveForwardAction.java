@@ -1,6 +1,8 @@
 package scratch.model;
 
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 
@@ -12,7 +14,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     MoveForwardAction(Pen pen){
         super(pen);
         setName("Avancer de ");
-        setValue(30);
+        setValue(new Literal(30));
         setType(Type.MOVE_FORWARD);
     }
 
@@ -22,10 +24,16 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     }
 
     @Override
-    public BooleanBinding isValidValueProperty(){
-        return valueProperty().greaterThanOrEqualTo(MIN_VALUE).and(valueProperty().lessThanOrEqualTo(MAX_VALUE));
-    }
+    public BooleanBinding isValidValueProperty() {
+        return Bindings.createBooleanBinding(() -> {
+            VariableOrLitteral expr = valueProperty().get();
+            if (expr == null) return false;
 
+
+            return expr.isValid(MIN_VALUE, MAX_VALUE);
+
+        }, valueProperty());
+    }
     @Override
     public void execute() {
         getPen().moveForward(this.valueProperty().get());
