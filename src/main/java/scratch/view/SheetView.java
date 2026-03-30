@@ -1,16 +1,12 @@
 package scratch.view;
 
 import javafx.beans.InvalidationListener;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
@@ -30,6 +26,15 @@ public class SheetView extends VBox {
     private final Pane overlay = new Pane();
     private final StackPane canvasContainer = new StackPane(canvas, overlay);
 
+
+    private final Label turtleInfoLabel = new Label();
+    private final Label variablesTitle = new Label("Variables");
+    private final TableView<Object> variablesTable = new TableView<>(); // Typage générique en attendant la liaison
+    private final RadioButton autoExecRadio = new RadioButton("Exécution automatique");
+    private final RadioButton manualExecRadio = new RadioButton("Exécution manuelle");
+    private final ToggleGroup execModeGroup = new ToggleGroup();
+    private final HBox radioBox = new HBox(10);
+
     private final Button sheetButton1 = new Button("Charger"),
             sheetButton2 = new Button("Exécuter");
 
@@ -40,15 +45,28 @@ public class SheetView extends VBox {
         this.mainViewModel = mainViewModel;
 
         configRight();
+        configVariablesTable();
+        configRadioButtons();
         configActions();
         configButtonsDisabling();
         configSheetButtonsText();
+        configTurtleInfoBinding();
         beautify();
     }
 
     private void configRight() {
         configButtonsRight();
-        this.getChildren().addAll(sheetTitle, canvasContainer, buttonBoxRight);
+
+        this.getChildren().addAll(
+                sheetTitle,
+                canvasContainer,
+                turtleInfoLabel,
+                variablesTitle,
+                variablesTable,
+                radioBox,
+                buttonBoxRight
+        );
+
         overlay.getChildren().addAll(pen, headPen);
 
         // overlay ne doit pas relayout ses enfants
@@ -71,7 +89,42 @@ public class SheetView extends VBox {
         mainViewModel.penAngleProperty().addListener((obs, oldA, newA) -> drawGrid());
     }
 
+    private void configVariablesTable() {
+        TableColumn<Object, String> nameCol = new TableColumn<>("Nom");
+        TableColumn<Object, String> valCol = new TableColumn<>("Valeur");
 
+        // Pour que les colonnes prennent toute la largeur disponible de manière équitable
+        nameCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
+        valCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
+
+        // Comportement par défaut comme sur l'image
+        variablesTable.setPlaceholder(new Label("Aucun contenu dans la table"));
+        variablesTable.getColumns().addAll(nameCol, valCol);
+        variablesTable.setPrefHeight(120);
+
+        // TODO: Lier variablesTable.setItems(...) avec la mémoire du ViewModel
+    }
+
+    private void configRadioButtons() {
+        autoExecRadio.setToggleGroup(execModeGroup);
+        manualExecRadio.setToggleGroup(execModeGroup);
+        manualExecRadio.setSelected(true);
+
+        radioBox.getChildren().addAll(autoExecRadio, manualExecRadio);
+        radioBox.setAlignment(Pos.CENTER);
+    }
+
+    private void configTurtleInfoBinding() {
+        // Met à jour le texte dynamiquement quand la tortue bouge ou tourne
+        turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() ->
+                        String.format("Tortue : x = %.1f, y = %.1f, direction = %.1f °",
+                                mainViewModel.getXPositionProperty().get(),
+                                mainViewModel.getYPositionProperty().get(),
+                                mainViewModel.penAngleProperty().get()),
+                mainViewModel.penPositionProperty(), // On écoute le changement de Point
+                mainViewModel.penAngleProperty()     // Et le changement d'angle
+        ));
+    }
 
     private void drawGrid() {
         var gc = canvas.getGraphicsContext2D();
@@ -133,6 +186,9 @@ public class SheetView extends VBox {
     private void configActions() {
         sheetButton1.setOnAction(e -> mainViewModel.loadActionsOrReset());
         sheetButton2.setOnAction(e -> mainViewModel.execute());
+
+        // TODO: Ajouter des écouteurs sur les radio boutons si le ViewModel doit savoir
+        // quel mode d'exécution est sélectionné (Automatique ou Manuel).
     }
 
     private void configButtonsDisabling() {
@@ -146,9 +202,9 @@ public class SheetView extends VBox {
     }
 
     private void beautify() {
-        this.setSpacing(15);
+        this.setSpacing(10);
         this.setPadding(new javafx.geometry.Insets(10));
-        this.setAlignment(Pos.TOP_CENTER);
+        this.setAlignment(Pos.TOP_LEFT);
 
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");
         this.canvasContainer.setPrefSize(canvas.getWidth(), canvas.getHeight());

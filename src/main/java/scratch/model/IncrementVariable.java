@@ -1,5 +1,6 @@
 package scratch.model;
 
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ObjectProperty;
@@ -55,7 +56,13 @@ public class IncrementVariable extends AbstractAction {
             variable.setStoredValue(currentValue + deltaValue);
         }
     }
-
+    @Override
+    public Observable[] getObservables() {
+        if (valueProperty().get() instanceof Variable var) {
+            return new Observable[]{ valueProperty(), variable.nameProperty(), var.nameProperty() };
+        }
+        return new Observable[]{ valueProperty(), variable.nameProperty() };
+    }
     @Override
     public BooleanBinding isValidValueProperty() {
         return validValue;
@@ -69,7 +76,7 @@ public class IncrementVariable extends AbstractAction {
     @Override
     public String displayWithValue() {
         String varName = variable != null ? variable.getName() : "";
-        String val = value.get() != null ? value.get().asText() : "";
+        String val = value.get().asText();
         return getName() + " " + varName + " += " + val;
     }
 

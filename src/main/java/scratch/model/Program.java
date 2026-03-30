@@ -15,12 +15,7 @@ public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
     private BooleanProperty isValidProgram = new SimpleBooleanProperty(true);
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
-            item -> {
-                if(item.valueProperty() != null)
-                    return new Observable[]{ item.valueProperty() };
-                else
-                    return new Observable[]{};
-            }
+            Action::getObservables
     );
 
     public Program() {
@@ -208,4 +203,8 @@ public class Program {
         action.setValue(newVal);
     }
 
+    public void updateActionVariableName(int index, String varName) {
+        Action action = choosenActions.get(index);
+        action.valueProperty().get().setName(varName);
+    }
 }
