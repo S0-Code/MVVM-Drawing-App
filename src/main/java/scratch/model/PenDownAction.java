@@ -26,8 +26,5 @@ public class PenDownAction extends AbstractActionWithoutParameter{
         return new PenDownAction(this);
     }
 
-    @Override
-    public void setValue(int newVal) {
 
-    }
 }

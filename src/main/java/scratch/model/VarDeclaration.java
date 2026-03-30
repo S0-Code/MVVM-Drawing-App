@@ -1,0 +1,69 @@
+package scratch.model;
+
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
+
+public class VarDeclaration extends AbstractActionWithParameter {
+
+    private Variable variable;
+    private final ReadOnlyStringWrapper validationMessage =
+            new ReadOnlyStringWrapper("Le nom de variable ne peut pas être vide");
+
+    public VarDeclaration(Pen pen) {
+        this(pen, new Variable("", 0));
+    }
+
+    public VarDeclaration(Pen pen, Variable variable) {
+        super(pen);
+        this.variable = variable;
+        setName("Déclaration variable");
+        setType(Type.VAR_DECLARATION);
+        setValue(new Literal(0));
+    }
+
+    public Variable getVariable() {
+        return variable;
+    }
+
+    public void setVariable(Variable variable) {
+        this.variable = variable;
+    }
+
+    @Override
+    public void execute() {
+        if (valueProperty().get() != null) {
+            variable.setStoredValue(valueProperty().get().resolve());
+        }
+    }
+
+    @Override
+    public BooleanBinding isValidValueProperty() {
+        return Bindings.createBooleanBinding(() ->
+                        variable != null &&
+                                variable.getName() != null &&
+                                !variable.getName().trim().isEmpty() &&
+                                valueProperty().get() != null,
+                valueProperty()
+        );
+    }
+
+    @Override
+    public Action copy() {
+        VarDeclaration copy = new VarDeclaration(getPen(), new Variable(variable.getName(), variable.getStoredValue()));
+        copy.setValue(valueProperty().get());
+        return copy;
+    }
+
+    @Override
+    public ReadOnlyStringProperty validate() {
+        return validationMessage;
+    }
+
+    @Override
+    public String displayWithValue() {
+        return getName() + " " + variable.getName() + " = " +
+                (valueProperty().get() != null ? valueProperty().get().asText() : "");
+    }
+}

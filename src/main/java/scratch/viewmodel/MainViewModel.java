@@ -249,7 +249,7 @@ public class MainViewModel {
     }
 
 
-    public void updateValue(int index, int newValue) {
+    public void updateValue(int index, VariableOrLitteral newValue) {
         choosenActions.updateActionValue(index, newValue);
     }
 
