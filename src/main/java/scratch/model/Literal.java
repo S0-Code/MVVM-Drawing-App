@@ -37,6 +37,11 @@ public class Literal implements VariableOrLitteral {
     }
 
     @Override
+    public VariableOrLitteral copy() {
+        return new Literal(resolve());
+    }
+
+    @Override
     public String toString() {
         return asText();
     }

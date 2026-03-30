@@ -42,6 +42,11 @@ public class Variable implements VariableOrLitteral {
     }
 
     @Override
+    public VariableOrLitteral copy() {
+        return this;
+    }
+
+    @Override
     public String toString() {
         return name;
     }

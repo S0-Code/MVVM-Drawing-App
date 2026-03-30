@@ -23,7 +23,7 @@ public class IncrementVariable extends AbstractAction {
         setName("Inc/Dec variable");
         setType(Type.INCREMENT_VARIABLE);
 
-        value.set(new Literal(1));
+        value.set(new Literal(0));
 
         validValue = Bindings.createBooleanBinding(() -> {
             VariableOrLitteral v = value.get();
@@ -62,20 +62,13 @@ public class IncrementVariable extends AbstractAction {
     public String displayWithValue() {
         String varName = variable != null ? variable.getName() : "";
         String val = value.get() != null ? value.get().asText() : "";
-        return varName + " += " + val;
+        return this.getName() + varName + " += " + val;
     }
 
     @Override
     public Action copy() {
         IncrementVariable copy = new IncrementVariable(getPen(), variable);
-
-        VariableOrLitteral val = valueProperty().get();
-        if (val instanceof Literal literal) {
-            copy.setValue(new Literal(literal.resolve()));
-        } else if (val instanceof Variable var) {
-            copy.setValue(var);
-        }
-
+        copy.setValue(value.get().copy());
         return copy;
     }
 
