@@ -1,34 +1,24 @@
 package scratch.model;
 
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.collections.ObservableList;
 
-public class EndRepeat extends AbstractAction{
-
+public class EndRepeat extends AbstractActionWithoutParameter{
 
     public EndRepeat(Pen pen) {
         super(pen);
+        setName("End Repeat");
+        setType(Type.END_REPEAT);
+        setValue(new Literal(1));
     }
 
     @Override
     public void execute() {
-        super.execute();
-    }
 
-    @Override
-    public BooleanBinding isValidValueProperty() {
-        return null;
-    }
-
-    @Override
-    public String displayName() {
-        return "";
-    }
-
-    @Override
-    public String displayWithValue() {
-        return "";
     }
 
     @Override
@@ -36,18 +26,6 @@ public class EndRepeat extends AbstractAction{
         return null;
     }
 
-    @Override
-    public ReadOnlyIntegerProperty valueProperty() {
-        return null;
-    }
 
-    @Override
-    public void setValue(int newVal) {
 
-    }
-
-    @Override
-    public ReadOnlyStringProperty validate() {
-        return null;
-    }
 }

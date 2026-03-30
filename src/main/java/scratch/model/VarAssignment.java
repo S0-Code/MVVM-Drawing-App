@@ -7,20 +7,32 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 
 public class VarAssignment extends AbstractActionWithParameter {
 
-    private final Variable variable;
+    private Variable variable;
+
     private final ReadOnlyStringWrapper validationMessage =
             new ReadOnlyStringWrapper("Affectation invalide");
+
+
+    public VarAssignment(Pen pen) {
+        this(pen, new Variable("", 0));
+    }
 
     public VarAssignment(Pen pen, Variable variable) {
         super(pen);
         this.variable = variable;
+
         setName("Assign variable");
         setType(Type.VAR_ASSIGNMENT);
+
         setValue(new Literal(0));
     }
 
     public Variable getVariable() {
         return variable;
+    }
+
+    public void setVariable(Variable variable) {
+        this.variable = variable;
     }
 
     @Override
@@ -43,8 +55,15 @@ public class VarAssignment extends AbstractActionWithParameter {
 
     @Override
     public Action copy() {
-        VarAssignment copy = new VarAssignment(getPen(), variable);
-        copy.setValue(valueProperty().get());
+        VarAssignment copy = new VarAssignment(
+                getPen(),
+                new Variable(variable.getName(), variable.getStoredValue())
+        );
+
+        if (valueProperty().get() != null) {
+            copy.setValue(valueProperty().get().copy());
+        }
+
         return copy;
     }
 
@@ -55,7 +74,9 @@ public class VarAssignment extends AbstractActionWithParameter {
 
     @Override
     public String displayWithValue() {
-        return getName() + " " + variable.getName() + " = " +
-                (valueProperty().get() != null ? valueProperty().get().asText() : "");
+        String varName = variable != null ? variable.getName() : "";
+        String val = valueProperty().get() != null ? valueProperty().get().asText() : "";
+
+        return getName() + " " + varName + " = " + val;
     }
 }

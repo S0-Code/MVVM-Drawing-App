@@ -6,7 +6,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 public class Program {
@@ -20,6 +22,7 @@ public class Program {
                     return new Observable[]{};
             }
     );
+
     public Program() {
         choosenActions.addListener((ListChangeListener<Action>) change -> {
             isValidProgram.set(validateProgram());
@@ -47,6 +50,9 @@ public class Program {
 
             if (!action.isValidValueProperty().get())
                 errorInValue = true;
+
+
+
 
             ++index;
         }

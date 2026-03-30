@@ -7,9 +7,13 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 
 public class VarDeclaration extends AbstractActionWithParameter {
 
-    private final Variable variable;
+    private Variable variable;
     private final ReadOnlyStringWrapper validationMessage =
             new ReadOnlyStringWrapper("Le nom de variable ne peut pas être vide");
+
+    public VarDeclaration(Pen pen) {
+        this(pen, new Variable("", 0));
+    }
 
     public VarDeclaration(Pen pen, Variable variable) {
         super(pen);
@@ -21,6 +25,10 @@ public class VarDeclaration extends AbstractActionWithParameter {
 
     public Variable getVariable() {
         return variable;
+    }
+
+    public void setVariable(Variable variable) {
+        this.variable = variable;
     }
 
     @Override

@@ -15,7 +15,6 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
     @Override
     public String displayWithValue() {
         return getName() + " " + (value.get() != null ? value.get().asText() : "");
-
     }
 
     @Override
@@ -30,7 +29,6 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
 
     @Override
     public void execute() {
-        super.execute();
     }
 
     @Override

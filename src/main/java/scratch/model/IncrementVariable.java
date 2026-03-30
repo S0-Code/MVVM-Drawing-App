@@ -9,12 +9,16 @@ import javafx.beans.property.SimpleObjectProperty;
 
 public class IncrementVariable extends AbstractAction {
 
-    private final Variable variable;
+    private Variable variable;
     private final BooleanBinding validValue;
     private final ObjectProperty<VariableOrLitteral> value = new SimpleObjectProperty<>();
 
     private final ReadOnlyStringWrapper validationMessage =
             new ReadOnlyStringWrapper("La variable et la valeur doivent être valides");
+
+    public IncrementVariable(Pen pen) {
+        this(pen, new Variable("", 0));
+    }
 
     public IncrementVariable(Pen pen, Variable variable) {
         super(pen);
@@ -37,6 +41,10 @@ public class IncrementVariable extends AbstractAction {
 
     public Variable getVariable() {
         return variable;
+    }
+
+    public void setVariable(Variable variable) {
+        this.variable = variable;
     }
 
     @Override
@@ -62,13 +70,20 @@ public class IncrementVariable extends AbstractAction {
     public String displayWithValue() {
         String varName = variable != null ? variable.getName() : "";
         String val = value.get() != null ? value.get().asText() : "";
-        return this.getName() + varName + " += " + val;
+        return getName() + " " + varName + " += " + val;
     }
 
     @Override
     public Action copy() {
-        IncrementVariable copy = new IncrementVariable(getPen(), variable);
-        copy.setValue(value.get().copy());
+        IncrementVariable copy = new IncrementVariable(
+                getPen(),
+                new Variable(variable.getName(), variable.getStoredValue())
+        );
+
+        if (value.get() != null) {
+            copy.setValue(value.get().copy());
+        }
+
         return copy;
     }
 
