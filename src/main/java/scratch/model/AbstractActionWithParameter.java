@@ -14,7 +14,8 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
 
     @Override
     public String displayWithValue() {
-        return getName() + " " + this.valueProperty().get();
+        return getName() + " " + (value.get() != null ? value.get().asText() : "");
+
     }
 
     @Override
@@ -34,6 +35,6 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
 
     @Override
     public String toString() {
-        return super.toString() + value;
+        return super.toString() + " " + (value.get() != null ? value.get().asText() : "");
     }
 }

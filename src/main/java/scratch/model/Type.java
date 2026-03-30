@@ -5,5 +5,8 @@ public enum Type {
     TURN_LEFT,
     TURN_RIGHT,
     PEN_UP,
-    PEN_DOWN
+    PEN_DOWN,
+    VAR_DECLARATION,
+    VAR_ASSIGNMENT,
+    INCREMENT_VARIABLE
 }

@@ -82,7 +82,20 @@ public class ProgramView extends VBox {
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
 
         actionValue.textProperty().addListener((obs, old, newVal) -> {
-            mainViewModel.updateValue(choosenActions.getSelectionModel().getSelectedIndex(), newVal.isEmpty() ? 0 : Integer.parseInt(newVal));
+            int index = choosenActions.getSelectionModel().getSelectedIndex();
+
+            String text = newVal.trim();
+            VariableOrLitteral value = null;
+
+            if (!text.isEmpty()) {
+                if (text.matches("-?\\d+")) {
+                    value = new Literal(Integer.parseInt(text));
+                } else {
+                    value = new Variable(text);
+                }
+            }
+
+            mainViewModel.updateValue(index, value);
         });
     }
 

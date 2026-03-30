@@ -1,30 +1,48 @@
 package scratch.model;
 
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+public class Variable implements VariableOrLitteral {
 
-public class Variable implements VariableOrLitteral{
+    private final String name;
+    private int value;
 
-    private StringProperty var_name = new SimpleStringProperty("");
-    private IntegerProperty value = new SimpleIntegerProperty();
-
-    public Variable(StringProperty var_name) {
-        this.var_name = var_name;
+    public Variable(String name) {
+        this(name, 0);
     }
+
+    public Variable(String name, int value) {
+        this.name = name;
+        this.value = value;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getStoredValue() {
+        return value;
+    }
+
+    public void setStoredValue(int value) {
+        this.value = value;
+    }
+
+    @Override
+    public int resolve() {
+        return value;
+    }
+
     @Override
     public boolean isValid(int min, int max) {
-        // Une variable est valide si son nom existe
-        return var_name != null && !var_name.get().trim().isEmpty();
-    }
-    @Override
-    public void setValue(int value) {
-        this.value.set(value);
+        return name != null && !name.trim().isEmpty();
     }
 
     @Override
-    public void resolve() {
+    public String asText() {
+        return name;
+    }
 
+    @Override
+    public String toString() {
+        return name;
     }
 }

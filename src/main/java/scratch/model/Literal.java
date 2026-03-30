@@ -12,11 +12,15 @@ public class Literal implements VariableOrLitteral {
     }
 
 
-    @Override
+
     public void setValue(int value) {
         this.value.set(value);
     }
 
+
+    public IntegerProperty getValue() {
+        return value;
+    }
 
     @Override
     public boolean isValid(int min, int max) {
@@ -24,7 +28,17 @@ public class Literal implements VariableOrLitteral {
     }
 
     @Override
-    public void resolve() {
-
+    public int resolve() {
+        return value.get();
     }
+    @Override
+    public String asText() {
+        return String.valueOf(value.get());
+    }
+
+    @Override
+    public String toString() {
+        return asText();
+    }
+
 }

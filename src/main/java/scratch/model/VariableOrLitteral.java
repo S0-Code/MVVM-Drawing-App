@@ -1,7 +1,7 @@
 package scratch.model;
 
 public interface VariableOrLitteral {
-    void setValue(int value);
+    String asText();
     boolean isValid(int min, int max);
-    void resolve();
+    int resolve();
 }

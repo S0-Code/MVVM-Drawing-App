@@ -127,24 +127,35 @@ public class Program {
     public void addActionFromString(String line) {
         String[] parts = line.trim().split(";");
         Type type = Type.valueOf(parts[0]);
+        VariableOrLitteral value = null;
+
+        if (parts.length > 1) {
+            String raw = parts[1].trim();
+
+            if (raw.matches("-?\\d+")) {
+                value = new Literal(Integer.parseInt(raw));
+            } else {
+                value = new Variable(raw);
+            }
+        }
 
         switch (type) {
             case MOVE_FORWARD ->  {
                 MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
                 MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
-                copy.setValue(Integer.parseInt(parts[1]));
+                copy.setValue(value);
                 choosenActions.add(copy);
             }
             case TURN_LEFT ->  {
                 TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
                 TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
-                copy.setValue(Integer.parseInt(parts[1]));
+                copy.setValue(value);
                 choosenActions.add(copy);
             }
             case TURN_RIGHT ->  {
                 TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
                 TurnRightAction copy = new TurnRightAction(actionFromCatalog);
-                copy.setValue(Integer.parseInt(parts[1]));
+                copy.setValue(value);
                 choosenActions.add(copy);
             }
             case PEN_UP -> {
@@ -173,20 +184,20 @@ public class Program {
     }
 
     private String actionToString(Action action) {
-
         if (action.getType().equals(Type.PEN_UP) || action.getType().equals(Type.PEN_DOWN)) {
-            return action.getType() + ";" + 0;
+            return action.getType() + ";0";
+        } else {
+            VariableOrLitteral value = action.valueProperty().get();
+            return action.getType() + ";" + (value != null ? value.asText() : "");
         }
-        else {
-            return action.getType() + ";" + action.valueProperty().get();
-        }
-
     }
+
+
     public void resetCurrentindex() {
         currentIndex.set(-1);
     }
 
-    public void updateActionValue(int index, int newVal) {
+    public void updateActionValue(int index, VariableOrLitteral newVal) {
         Action action = choosenActions.get(index);
         action.setValue(newVal);
     }

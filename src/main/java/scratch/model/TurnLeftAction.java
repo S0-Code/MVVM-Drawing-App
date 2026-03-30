@@ -15,7 +15,7 @@ public class TurnLeftAction extends AbstractActionTurn {
 
     @Override
     public void execute() {
-        getPen().turnLeft(this.valueProperty().get());
+        getPen().turnLeft(this.valueProperty().get().resolve());
     }
 
     @Override

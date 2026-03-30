@@ -1,39 +1,61 @@
 package scratch.model;
 
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
 
-public class VarDeclaration extends AbstractActionWithParameter{
+public class VarDeclaration extends AbstractActionWithParameter {
 
+    private final Variable variable;
+    private final ReadOnlyStringWrapper validationMessage =
+            new ReadOnlyStringWrapper("Le nom de variable ne peut pas être vide");
 
-    public VarDeclaration(String varName) {
-        super(super.getPen());
-        setName("");
-        setValue(0);
+    public VarDeclaration(Pen pen, Variable variable) {
+        super(pen);
+        this.variable = variable;
+        setName("Déclaration variable");
+        setType(Type.VAR_DECLARATION);
+        setValue(new Literal(0));
+    }
+
+    public Variable getVariable() {
+        return variable;
     }
 
     @Override
     public void execute() {
-        super.execute();
-    }
-
-    @Override
-    public void setName(String name) {
-        super.setName(name);
+        if (valueProperty().get() != null) {
+            variable.setStoredValue(valueProperty().get().resolve());
+        }
     }
 
     @Override
     public BooleanBinding isValidValueProperty() {
-        return null;
+        return Bindings.createBooleanBinding(() ->
+                        variable != null &&
+                                variable.getName() != null &&
+                                !variable.getName().trim().isEmpty() &&
+                                valueProperty().get() != null,
+                valueProperty()
+        );
     }
 
     @Override
     public Action copy() {
-        return null;
+        VarDeclaration copy = new VarDeclaration(getPen(), new Variable(variable.getName(), variable.getStoredValue()));
+        copy.setValue(valueProperty().get());
+        return copy;
     }
 
     @Override
     public ReadOnlyStringProperty validate() {
-        return null;
+        return validationMessage;
+    }
+
+    @Override
+    public String displayWithValue() {
+        return getName() + " " + variable.getName() + " = " +
+                (valueProperty().get() != null ? valueProperty().get().asText() : "");
     }
 }

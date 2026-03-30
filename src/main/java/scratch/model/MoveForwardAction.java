@@ -36,7 +36,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     }
     @Override
     public void execute() {
-        getPen().moveForward(this.valueProperty().get());
+        getPen().moveForward(this.valueProperty().get().resolve());
     }
 
     @Override

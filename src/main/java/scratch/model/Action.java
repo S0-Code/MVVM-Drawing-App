@@ -16,7 +16,7 @@ public interface Action {
 
     Action copy();
 
-    ObjectProperty valueProperty();
+    ObjectProperty<VariableOrLitteral> valueProperty();
 
     void setValue(VariableOrLitteral value);
 
