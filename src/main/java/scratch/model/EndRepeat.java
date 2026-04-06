@@ -23,9 +23,12 @@ public class EndRepeat extends AbstractActionWithoutParameter{
 
     @Override
     public Action copy() {
-        return null;
+        return new EndRepeat(this.getPen());
     }
 
 
-
+    @Override
+    public boolean closesRepeatBlock() {
+        return true;
+    }
 }

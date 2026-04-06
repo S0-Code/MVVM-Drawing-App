@@ -8,11 +8,16 @@ import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 
-public class IncrementVariable extends AbstractAction {
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-    private Variable variable;
+public class IncrementVariable extends AbstractActionWithParameter {
+
+    private final ObjectProperty<Variable> targetVariable = new SimpleObjectProperty<>();
     private final BooleanBinding validValue;
-    private final ObjectProperty<VariableOrLitteral> value = new SimpleObjectProperty<>();
+
 
     private final ReadOnlyStringWrapper validationMessage =
             new ReadOnlyStringWrapper("La variable et la valeur doivent être valides");
@@ -21,47 +26,56 @@ public class IncrementVariable extends AbstractAction {
         this(pen, new Variable("", 0));
     }
 
-    public IncrementVariable(Pen pen, Variable variable) {
+    public IncrementVariable(Pen pen, Variable targetVariable) {
         super(pen);
-        this.variable = variable;
+        this.targetVariable.set(targetVariable);
 
         setName("Inc/Dec variable");
         setType(Type.INCREMENT_VARIABLE);
 
-        value.set(new Literal(0));
+        valueProperty().set(new Literal(0));
+        validValue = Bindings.createBooleanBinding(
+                () -> {
+                    Variable target = this.targetVariable.get();
+                    VariableOrLitteral v = valueProperty().get();
 
-        validValue = Bindings.createBooleanBinding(() -> {
-            VariableOrLitteral v = value.get();
-            return variable != null
-                    && variable.getName() != null
-                    && !variable.getName().trim().isEmpty()
-                    && v != null
-                    && v.isValid(Integer.MIN_VALUE, Integer.MAX_VALUE);
-        }, value);
+                    return target != null
+                            && target.getName() != null
+                            && !target.getName().trim().isEmpty()
+                            && v != null
+                            && v.isValid(Integer.MIN_VALUE, Integer.MAX_VALUE);
+                },
+                valueProperty(),
+                this.targetVariable,
+                this.targetVariable.get().nameProperty(),
+                valueProperty().get().nameProperty()
+        );
     }
 
-    public Variable getVariable() {
-        return variable;
+    public Variable getTargetVariable() {
+        return targetVariable.get();
     }
 
     public void setVariable(Variable variable) {
-        this.variable = variable;
+        targetVariable.set(variable);
     }
 
     @Override
     public void execute() {
-        if (variable != null && value.get() != null) {
-            int currentValue = variable.resolve();
-            int deltaValue = value.get().resolve();
-            variable.setStoredValue(currentValue + deltaValue);
+        VariableOrLitteral val = valueProperty().get();
+
+        if (val != null) {
+            int currentValue = targetVariable.get().resolve();
+            int deltaValue = val.resolve();
+            targetVariable.get().setStoredValue(currentValue + deltaValue);
         }
     }
     @Override
     public Observable[] getObservables() {
         if (valueProperty().get() instanceof Variable var) {
-            return new Observable[]{ valueProperty(), variable.nameProperty(), var.nameProperty() };
+            return new Observable[]{ valueProperty(), targetVariable.get().nameProperty(), var.nameProperty() };
         }
-        return new Observable[]{ valueProperty(), variable.nameProperty() };
+        return new Observable[]{ valueProperty(), targetVariable.get().nameProperty() };
     }
     @Override
     public BooleanBinding isValidValueProperty() {
@@ -69,14 +83,9 @@ public class IncrementVariable extends AbstractAction {
     }
 
     @Override
-    public String displayName() {
-        return getName();
-    }
-
-    @Override
     public String displayWithValue() {
-        String varName = variable != null ? variable.getName() : "";
-        String val = value.get().asText();
+        String varName = targetVariable.getName();
+        String val = valueProperty().get().getName();
         return getName() + " " + varName + " += " + val;
     }
 
@@ -84,28 +93,35 @@ public class IncrementVariable extends AbstractAction {
     public Action copy() {
         IncrementVariable copy = new IncrementVariable(
                 getPen(),
-                new Variable(variable.getName(), variable.getStoredValue())
+                new Variable(targetVariable.getName(), targetVariable.get().getStoredValue())
         );
 
-        if (value.get() != null) {
-            copy.setValue(value.get().copy());
+        if (valueProperty().get() != null) {
+            copy.setValue(valueProperty().get().copy());
         }
 
         return copy;
     }
 
-    @Override
-    public ObjectProperty<VariableOrLitteral> valueProperty() {
-        return value;
-    }
 
     @Override
-    public void setValue(VariableOrLitteral newVal) {
-        value.set(newVal);
-    }
-
-    @Override
-    public ReadOnlyStringProperty validate() {
+    public ReadOnlyStringProperty validationMessageProperty() {
         return validationMessage;
+    }
+
+    @Override
+    public String getTargetVariableName() {
+        return getTargetVariable().getName();
+    }
+
+    @Override
+    public List<String> getWrittenVariableNames() {
+        List<String> result = new ArrayList<>();
+
+        if (targetVariable.get() != null && !targetVariable.get().getName().isBlank()) {
+            result.add(targetVariable.get().getName());
+        }
+
+        return result;
     }
 }

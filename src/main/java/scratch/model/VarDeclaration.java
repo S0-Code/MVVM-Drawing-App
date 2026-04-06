@@ -6,6 +6,8 @@ import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 
+import java.util.List;
+
 public class VarDeclaration extends AbstractActionWithParameter {
 
     private Variable variable;
@@ -46,29 +48,51 @@ public class VarDeclaration extends AbstractActionWithParameter {
 
     @Override
     public BooleanBinding isValidValueProperty() {
-        return Bindings.createBooleanBinding(() ->
-                        variable != null &&
-                                variable.getName() != null &&
-                                !variable.getName().trim().isEmpty() &&
-                                valueProperty().get() != null,
-                valueProperty()
+        return Bindings.createBooleanBinding(
+                () -> variable != null
+                        && variable.getName() != null
+                        && !variable.getName().trim().isEmpty()
+                        && valueProperty().get() != null,
+                valueProperty(),
+                variable.nameProperty()
         );
     }
 
     @Override
     public Action copy() {
         VarDeclaration copy = new VarDeclaration(getPen(), new Variable(variable.getName(), variable.getStoredValue()));
-        copy.setValue(valueProperty().get());
+        copy.setValue(valueProperty().get().copy());
         return copy;
     }
 
     @Override
-    public ReadOnlyStringProperty validate() {
+    public ReadOnlyStringProperty validationMessageProperty() {
         return validationMessage;
     }
 
     @Override
     public String displayWithValue() {
-        return getName()  + valueProperty().get().asText() ;
+        return getName()  + valueProperty().get().getName() ;
+    }
+
+    @Override
+    public boolean isVariableDeclaration() {
+        return true;
+    }
+
+    @Override
+    public String getDeclaredVariableName() {
+        VariableOrLitteral value = valueProperty().get();
+        return value == null ? null : value.getName();
+    }
+
+    @Override
+    public List<String> getUsedVariableNames() {
+        return List.of();
+    }
+
+    @Override
+    public List<String> getWrittenVariableNames() {
+        return List.of();
     }
 }

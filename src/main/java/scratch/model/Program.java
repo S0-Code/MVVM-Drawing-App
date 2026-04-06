@@ -201,7 +201,7 @@ public class Program {
             return action.getType() + ";0";
         } else {
             VariableOrLitteral value = action.valueProperty().get();
-            return action.getType() + ";" + (value != null ? value.asText() : "");
+            return action.getType() + ";" + (value != null ? value.getName() : "");
         }
     }
 

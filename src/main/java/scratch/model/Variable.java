@@ -1,8 +1,11 @@
 package scratch.model;
 
+import javafx.beans.Observable;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+
+import java.util.List;
 
 public class Variable implements VariableOrLitteral {
 
@@ -18,9 +21,6 @@ public class Variable implements VariableOrLitteral {
         this.value = value;
     }
 
-    public String getName() {
-        return name.get();
-    }
 
     public int getStoredValue() {
         return value;
@@ -41,13 +41,13 @@ public class Variable implements VariableOrLitteral {
     }
 
     @Override
-    public String asText() {
+    public String getName() {
         return name.get();
     }
 
     @Override
     public VariableOrLitteral copy() {
-        return this;
+        return new Variable(getName(), getStoredValue());
     }
 
     @Override
@@ -61,7 +61,18 @@ public class Variable implements VariableOrLitteral {
     }
 
     @Override
+    public List<String> getReferencedVariableNames() {
+        String name = getName();
+        return name == null || name.isBlank() ? List.of() : List.of(name);
+    }
+    @Override
+    public Observable[] getObservables() {
+        return new Observable[]{nameProperty()};
+    }
+
+    @Override
     public String toString() {
         return name.get();
     }
+
 }

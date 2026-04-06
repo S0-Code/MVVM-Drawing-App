@@ -23,7 +23,7 @@ public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
         }, valueProperty());
     }
     @Override
-    public ReadOnlyStringProperty validate(){
+    public ReadOnlyStringProperty validationMessageProperty(){
         return validationMessage;
     }
 

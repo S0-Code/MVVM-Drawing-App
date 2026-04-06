@@ -1,11 +1,10 @@
 package scratch.model;
 
-import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+
+import java.util.List;
 
 public class Repeat extends AbstractActionWithParameter{
 
@@ -32,7 +31,10 @@ public class Repeat extends AbstractActionWithParameter{
 
     @Override
     public BooleanBinding isValidValueProperty() {
-        return Bindings.createBooleanBinding(() -> true);
+        return Bindings.createBooleanBinding(()->{
+            VariableOrLitteral v = valueProperty().get();
+            return v!=null && v.isValid(1,100);
+        }, valueProperty());
     }
 
     @Override
@@ -43,7 +45,19 @@ public class Repeat extends AbstractActionWithParameter{
     }
 
     @Override
-    public ReadOnlyStringProperty validate() {
+    public ReadOnlyStringProperty validationMessageProperty() {
         return null;
+    }
+
+    @Override
+    public boolean opensRepeatBlock() {
+        return true;
+    }
+
+    @Override
+    public String getRepeatCounterVariableName() {
+        VariableOrLitteral value = valueProperty().get();
+        List<String> names = value == null ? List.of() : value.getReferencedVariableNames();
+        return names.isEmpty() ? null : names.get(0);
     }
 }

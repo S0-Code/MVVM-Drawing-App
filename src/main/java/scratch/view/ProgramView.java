@@ -182,7 +182,7 @@ public class ProgramView extends VBox {
         TextField nameField = new TextField();
         nameField.setPrefWidth(60);
 
-        nameField.setText(action.valueProperty().get().asText());
+        nameField.setText(action.valueProperty().get().getName());
 
         nameField.textProperty().addListener((obs, old, newVal) -> {
             mainViewModel.updateVariableName(index, newVal.trim());
