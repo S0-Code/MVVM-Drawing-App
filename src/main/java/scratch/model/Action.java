@@ -1,9 +1,10 @@
 package scratch.model;
 
+import javafx.beans.Observable;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.StringProperty;
 
 public interface Action {
     BooleanBinding isValidValueProperty();
@@ -24,4 +25,7 @@ public interface Action {
 
     Type getType();
 
+    default Observable[] getObservables() {
+        return new Observable[]{};
+    }
 }

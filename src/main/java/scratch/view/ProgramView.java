@@ -20,7 +20,6 @@ public class ProgramView extends VBox {
             clearButton = new Button("Vider tout");
 
     private final TitledPane detailPane = new TitledPane();
-    private final TextField actionValue = new TextField("");
     private final Label errValue = new Label("");
     private final HBox buttonBoxMiddle = new HBox(10);
 
@@ -45,8 +44,7 @@ public class ProgramView extends VBox {
         detailPane.setCollapsible(false);
         detailPane.setPrefHeight(130);
 
-        Label defaultLabel = new Label("(aucune action sélectionnée)");
-        detailPane.setContent(defaultLabel);
+        detailPane.setContent(new Label("(aucune action sélectionnée)"));
 
         configErrorLabel();
 
@@ -80,23 +78,6 @@ public class ProgramView extends VBox {
         downButton.setOnAction(e -> mainViewModel.downAction());
         clearButton.setOnAction(e -> mainViewModel.clearActions());
         duplicateButton.setOnAction(e -> mainViewModel.duplicateAction());
-
-        actionValue.textProperty().addListener((obs, old, newVal) -> {
-            int index = choosenActions.getSelectionModel().getSelectedIndex();
-
-            String text = newVal.trim();
-            VariableOrLitteral value = null;
-
-            if (!text.isEmpty()) {
-                if (text.matches("-?\\d+")) {
-                    value = new Literal(Integer.parseInt(text));
-                } else {
-                    value = new Variable(text);
-                }
-            }
-
-            mainViewModel.updateValue(index, value);
-        });
     }
 
     private void configButtonsDisabling() {
@@ -122,26 +103,121 @@ public class ProgramView extends VBox {
         });
     }
 
-    private void updateDetailPane(Action selectedAction){
+    private void updateDetailPane(Action selectedAction) {
         if (selectedAction == null) {
             detailPane.setContent(new Label("(aucune sélection)"));
-        } else if (selectedAction.valueProperty() == null) {
-            detailPane.setContent(new Label(selectedAction.displayName()));
-        } else {
-            HBox detailContent = new HBox(10);
-            detailContent.setAlignment(Pos.CENTER_LEFT);
-
-            Label actionLabel = new Label(selectedAction.displayName());
-            actionValue.setText(String.valueOf(selectedAction.valueProperty().get()));
-            actionValue.setPrefWidth(60);
-
-            Label unitLabel = new Label();
-
-            detailContent.getChildren().addAll(actionLabel, actionValue, unitLabel);
-            detailPane.setContent(new VBox(5, detailContent, errValue));
-
-            actionValue.requestFocus();
-            actionValue.selectAll();
+            return;
         }
+
+        HBox detailContent = new HBox(10);
+        detailContent.setAlignment(Pos.CENTER_LEFT);
+        int index = choosenActions.getSelectionModel().getSelectedIndex();
+
+
+        switch (selectedAction.getType()) {
+            case VAR_DECLARATION:
+                detailContent.getChildren().addAll(
+                        new Label("Déclaration de la variable"),
+                        createTargetNameField(selectedAction, index)
+                );
+                break;
+
+            case VAR_ASSIGNMENT:
+                Button btnPlus = new Button("+");
+                Button btnMinus = new Button("-");
+                detailContent.getChildren().addAll(
+                        new Label("Assignation de la variable"),
+                        createTargetNameField(selectedAction, index),
+                        new Label("valeur :"),
+                        createValueField(selectedAction, index),
+                        btnPlus,
+                        btnMinus
+                );
+                break;
+
+            case INCREMENT_VARIABLE:
+                detailContent.getChildren().addAll(
+                        new Label("Incrémentation de la variable"),
+                        createTargetNameField(selectedAction, index),
+                        new Label("de"),
+                        createValueField(selectedAction, index)
+                );
+                break;
+
+            case MOVE_FORWARD:
+            case TURN_LEFT:
+            case TURN_RIGHT:
+            case REPEAT:
+                String baseName = selectedAction.displayName();
+                if (baseName.contains(":")) {
+                    baseName = baseName.split(":")[0].trim();
+                } else if (baseName.contains(" de ")) {
+                    baseName = baseName.substring(0, baseName.indexOf(" de ") + 3).trim();
+                } else {
+                    baseName = "Avancer de";
+                }
+
+                String unit = "pixels";
+                if (selectedAction.getType() == Type.TURN_LEFT || selectedAction.getType() == Type.TURN_RIGHT) unit = "degrés";
+                if (selectedAction.getType() == Type.REPEAT) unit = "fois";
+
+                detailContent.getChildren().addAll(
+                        new Label(baseName),
+                        createValueField(selectedAction, index),
+                        new Label(unit)
+                );
+                break;
+
+            default: // PEN_UP, PEN_DOWN...
+                detailContent.getChildren().add(new Label(selectedAction.displayName()));
+                break;
+        }
+
+        detailPane.setContent(new VBox(5, detailContent, errValue));
+    }
+
+    // --- MÉTHODES UTILITAIRES POUR GÉNÉRER LES CHAMPS ---
+
+    private TextField createTargetNameField(Action action, int index) {
+        TextField nameField = new TextField();
+        nameField.setPrefWidth(60);
+
+        nameField.setText(action.valueProperty().get().asText());
+
+        nameField.textProperty().addListener((obs, old, newVal) -> {
+            mainViewModel.updateVariableName(index, newVal.trim());
+        });
+
+        return nameField;
+    }
+
+    private TextField createValueField(Action action, int index) {
+        TextField valueField = new TextField();
+        valueField.setPrefWidth(60);
+
+        if (action.valueProperty() != null && action.valueProperty().get() != null) {
+            valueField.setText(action.valueProperty().get().toString());
+        }
+
+        valueField.textProperty().addListener((obs, old, newVal) -> {
+            String text = newVal.trim();
+            VariableOrLitteral value = null;
+
+            if (!text.isEmpty()) {
+                if (text.matches("-?\\d+")) {
+                    value = new Literal(Integer.parseInt(text));
+                } else {
+                    value = new Variable(text);
+                }
+            }
+            mainViewModel.updateValue(index, value);
+        });
+
+        javafx.application.Platform.runLater(() -> {
+            valueField.requestFocus();
+            valueField.selectAll();
+        });
+
+        return valueField;
     }
 }
