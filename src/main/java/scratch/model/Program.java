@@ -215,6 +215,12 @@ public class Program {
     public void updateActionValue(int index, VariableOrLitteral newVal) {
         Action action = choosenActions.get(index);
         action.setValue(newVal);
+
+        isValidProgram.set(validateProgram());
+
+        if (isExecuting.get()) {
+            changedWhileExecuting.set(true);
+        }
     }
 
 
@@ -225,6 +231,15 @@ public class Program {
 
     public void updateActionVariableName(int index, String varName) {
         Action action = choosenActions.get(index);
-        action.valueProperty().get().setName(varName);
+
+        if (action.valueProperty() != null && action.valueProperty().get() != null) {
+            action.valueProperty().get().setName(varName);
+        }
+
+        isValidProgram.set(validateProgram());
+
+        if (isExecuting.get()) {
+            changedWhileExecuting.set(true);
+        }
     }
 }

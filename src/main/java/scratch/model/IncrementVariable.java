@@ -46,9 +46,7 @@ public class IncrementVariable extends AbstractActionWithParameter {
                             && v.isValid(Integer.MIN_VALUE, Integer.MAX_VALUE);
                 },
                 valueProperty(),
-                this.targetVariable,
-                this.targetVariable.get().nameProperty(),
-                valueProperty().get().nameProperty()
+                this.targetVariable
         );
     }
 
