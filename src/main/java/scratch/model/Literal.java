@@ -1,6 +1,7 @@
 package scratch.model;
 
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 
 public class Literal implements VariableOrLitteral {
@@ -39,6 +40,16 @@ public class Literal implements VariableOrLitteral {
     @Override
     public VariableOrLitteral copy() {
         return new Literal(resolve());
+    }
+
+    @Override
+    public void setName(String varName) {
+        // ne fais rien
+    }
+
+    @Override
+    public ReadOnlyStringProperty nameProperty() {
+        return null;
     }
 
     @Override

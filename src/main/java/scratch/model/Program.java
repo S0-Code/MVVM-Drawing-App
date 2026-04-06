@@ -1,14 +1,11 @@
 package scratch.model;
 
-import javafx.beans.Observable;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 
 public class Program {
@@ -17,12 +14,7 @@ public class Program {
     private BooleanProperty isExecuting = new SimpleBooleanProperty(false);
     private final BooleanProperty changedWhileExecuting = new SimpleBooleanProperty(false);
     private ObservableList<Action> choosenActions = FXCollections.observableArrayList(
-            item -> {
-                if(item.valueProperty() != null)
-                    return new Observable[]{ item.valueProperty() };
-                else
-                    return new Observable[]{};
-            }
+            Action::getObservables
     );
 
     public Program() {
@@ -225,12 +217,14 @@ public class Program {
         action.setValue(newVal);
     }
 
-    public ReadOnlyBooleanProperty isExecutingProperty() {
-        return isExecuting;
-    }
 
     public ReadOnlyBooleanProperty changedWhileExecutingProperty() {
         return changedWhileExecuting;
     }
 
+
+    public void updateActionVariableName(int index, String varName) {
+        Action action = choosenActions.get(index);
+        action.valueProperty().get().setName(varName);
+    }
 }

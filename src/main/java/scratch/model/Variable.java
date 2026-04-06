@@ -1,8 +1,12 @@
 package scratch.model;
 
+import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+
 public class Variable implements VariableOrLitteral {
 
-    private final String name;
+    private StringProperty name = new SimpleStringProperty();
     private int value;
 
     public Variable(String name) {
@@ -10,12 +14,12 @@ public class Variable implements VariableOrLitteral {
     }
 
     public Variable(String name, int value) {
-        this.name = name;
+        this.name.set(name);
         this.value = value;
     }
 
     public String getName() {
-        return name;
+        return name.get();
     }
 
     public int getStoredValue() {
@@ -33,12 +37,12 @@ public class Variable implements VariableOrLitteral {
 
     @Override
     public boolean isValid(int min, int max) {
-        return name != null && !name.trim().isEmpty();
+        return name != null && !name.get().trim().isEmpty();
     }
 
     @Override
     public String asText() {
-        return name;
+        return name.get();
     }
 
     @Override
@@ -47,7 +51,17 @@ public class Variable implements VariableOrLitteral {
     }
 
     @Override
-    public String toString() {
+    public void setName(String varName) {
+        this.name.set(varName);
+    }
+
+    @Override
+    public ReadOnlyStringProperty nameProperty() {
         return name;
+    }
+
+    @Override
+    public String toString() {
+        return name.get();
     }
 }

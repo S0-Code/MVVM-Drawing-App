@@ -262,4 +262,8 @@ public class MainViewModel {
         return currentValueValid;
     }
 
+    public void updateVariableName(int index, String varName) {
+
+        choosenActions.updateActionVariableName(index, varName);
+    }
 }

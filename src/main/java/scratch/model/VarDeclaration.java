@@ -1,5 +1,6 @@
 package scratch.model;
 
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
@@ -18,9 +19,9 @@ public class VarDeclaration extends AbstractActionWithParameter {
     public VarDeclaration(Pen pen, Variable variable) {
         super(pen);
         this.variable = variable;
-        setName("Déclaration variable");
+        setName("Déclaration de variable ");
         setType(Type.VAR_DECLARATION);
-        setValue(new Literal(0));
+        setValue(new Variable(""));
     }
 
     public Variable getVariable() {
@@ -36,6 +37,11 @@ public class VarDeclaration extends AbstractActionWithParameter {
         if (valueProperty().get() != null) {
             variable.setStoredValue(valueProperty().get().resolve());
         }
+    }
+
+    @Override
+    public Observable[] getObservables() {
+        return new Observable[]{ valueProperty(), variable.nameProperty() };
     }
 
     @Override
@@ -63,7 +69,6 @@ public class VarDeclaration extends AbstractActionWithParameter {
 
     @Override
     public String displayWithValue() {
-        return getName() + " " + variable.getName() + " = " +
-                (valueProperty().get() != null ? valueProperty().get().asText() : "");
+        return getName()  + valueProperty().get().asText() ;
     }
 }
