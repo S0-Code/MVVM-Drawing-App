@@ -27,10 +27,6 @@ public abstract class AbstractAction implements Action{
         this.type = type;
     }
 
-    @Override
-    public void execute() {
-
-    }
 
     public String getName() {
         return name;

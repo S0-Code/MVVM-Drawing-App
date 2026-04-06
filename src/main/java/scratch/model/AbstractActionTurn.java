@@ -1,5 +1,6 @@
 package scratch.model;
 
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -11,12 +12,15 @@ public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
             new ReadOnlyStringWrapper("La valeur doit être comprise entre " + MIN_VALUE + " et " + MAX_VALUE);
     public AbstractActionTurn(Pen pen) {
         super(pen);
-        setValue(90);
+        setValue(new Literal(90));
     }
 
     @Override
-    public BooleanBinding isValidValueProperty(){
-        return valueProperty().greaterThanOrEqualTo(MIN_VALUE).and(valueProperty().lessThanOrEqualTo(MAX_VALUE));
+    public BooleanBinding isValidValueProperty() {
+        return Bindings.createBooleanBinding(() -> {
+            VariableOrLitteral expr = valueProperty().get();
+            return expr != null && expr.isValid(MIN_VALUE, MAX_VALUE);
+        }, valueProperty());
     }
     @Override
     public ReadOnlyStringProperty validate(){
