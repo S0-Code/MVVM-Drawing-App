@@ -6,6 +6,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
 
 import java.util.List;
+import java.util.Map;
 
 public interface Action {
     BooleanBinding isValidValueProperty();
@@ -21,6 +22,10 @@ public interface Action {
     ObjectProperty<VariableOrLitteral> valueProperty();
 
     void setValue(VariableOrLitteral value);
+
+    // Par défaut, une action ne fait rien si on essaie de lui définir une cible.
+    // Seules les actions concernées (VarAssignment, IncrementVariable) redéfiniront cette méthode.
+    default void setTargetVariable(Variable variable) {}
 
     ReadOnlyStringProperty validationMessageProperty();
 
@@ -62,4 +67,10 @@ public interface Action {
     default String getTargetVariableName() {
         return null;
     }
+
+    // Modifie la cible (ignoré par défaut pour les actions simples)
+    default void setTargetVariableName(String name) {}
+
+    // Le Program donnera sa Map à l'action pour qu'elle s'y branche
+    default void linkToMemory(Map<String, Variable> memory) {}
 }

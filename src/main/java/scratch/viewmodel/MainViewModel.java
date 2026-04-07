@@ -261,4 +261,9 @@ public class MainViewModel {
 
         choosenActions.updateActionVariableName(index, varName);
     }
+
+    public ObservableList<Variable> getMemoryVariables() {
+        return choosenActions.getMemoryVariables();
+    }
+
 }

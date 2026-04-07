@@ -8,10 +8,7 @@ import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class IncrementVariable extends AbstractActionWithParameter {
 
@@ -30,7 +27,7 @@ public class IncrementVariable extends AbstractActionWithParameter {
         super(pen);
         this.targetVariable.set(targetVariable);
 
-        setName("Inc/Dec variable");
+        setName("Inc/Dec variable : ");
         setType(Type.INCREMENT_VARIABLE);
 
         valueProperty().set(new Literal(0));
@@ -68,13 +65,40 @@ public class IncrementVariable extends AbstractActionWithParameter {
             targetVariable.get().setStoredValue(currentValue + deltaValue);
         }
     }
+
+    @Override
+    public void linkToMemory(Map<String, Variable> memory) {
+        // 1. Gère la "Valeur" (via AbstractActionWithParameter) sans aucun instanceof
+        super.linkToMemory(memory);
+
+        // 2. Gère la "Cible" (targetVariable)
+        Variable target = targetVariable.get();
+        if (target != null) {
+            String name = target.getName();
+            if (name != null && !name.trim().isEmpty()) {
+                memory.putIfAbsent(name, new Variable(name, 0));
+                // On remplace la cible locale par celle de la mémoire
+                targetVariable.set(memory.get(name));
+            }
+        }
+    }
+
     @Override
     public Observable[] getObservables() {
-        if (valueProperty().get() instanceof Variable var) {
-            return new Observable[]{ valueProperty(), targetVariable.get().nameProperty(), var.nameProperty() };
+        List<Observable> observables = new ArrayList<>();
+        observables.add(valueProperty());
+        observables.add(targetVariable);
+
+        if (targetVariable.get() != null) {
+            observables.add(targetVariable.get().nameProperty());
         }
-        return new Observable[]{ valueProperty(), targetVariable.get().nameProperty() };
+        if (valueProperty().get() != null) {
+            Collections.addAll(observables, valueProperty().get().getObservables());
+        }
+        return observables.toArray(new Observable[0]);
     }
+
+
     @Override
     public BooleanBinding isValidValueProperty() {
         return validValue;
@@ -84,7 +108,7 @@ public class IncrementVariable extends AbstractActionWithParameter {
     public String displayWithValue() {
         String varName = targetVariable.getName();
         String val = valueProperty().get().getName();
-        return getName() + " " + varName + " += " + val;
+        return getName() + " " + varName + " de " + val;
     }
 
     @Override
@@ -122,4 +146,10 @@ public class IncrementVariable extends AbstractActionWithParameter {
 
         return result;
     }
+
+    @Override
+    public void setTargetVariableName(String name) {
+        if (targetVariable.get() != null) targetVariable.get().setName(name);
+    }
+
 }

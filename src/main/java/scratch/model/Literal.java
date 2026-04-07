@@ -6,6 +6,7 @@ import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 
 import java.util.List;
+import java.util.Map;
 
 public class Literal implements VariableOrLitteral {
 
@@ -26,6 +27,10 @@ public class Literal implements VariableOrLitteral {
         return value;
     }
 
+    @Override
+    public VariableOrLitteral linkToMemory(Map<String, Variable> memory) {
+        return this;
+    }
     @Override
     public boolean isValid(int min, int max) {
         return this.value.get() >= min && this.value.get() <= max;
