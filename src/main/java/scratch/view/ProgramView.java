@@ -1,5 +1,7 @@
 package scratch.view;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -123,15 +125,12 @@ public class ProgramView extends VBox {
                 break;
 
             case VAR_ASSIGNMENT:
-                Button btnPlus = new Button("+");
-                Button btnMinus = new Button("-");
+                // Plus de boutons en dur ici ! C'est la méthode qui s'en charge.
                 detailContent.getChildren().addAll(
                         new Label("Assignation de la variable"),
                         createTargetNameField(selectedAction, index),
                         new Label("valeur :"),
-                        createValueField(selectedAction, index),
-                        btnPlus,
-                        btnMinus
+                        createValueFieldWithButtons(selectedAction, index)
                 );
                 break;
 
@@ -140,7 +139,7 @@ public class ProgramView extends VBox {
                         new Label("Incrémentation de la variable"),
                         createTargetNameField(selectedAction, index),
                         new Label("de"),
-                        createValueField(selectedAction, index)
+                        createValueFieldWithButtons(selectedAction, index)
                 );
                 break;
 
@@ -149,12 +148,19 @@ public class ProgramView extends VBox {
             case TURN_RIGHT:
             case REPEAT:
                 String baseName = selectedAction.displayName();
+
+                // Nettoyage du texte pour l'affichage
                 if (baseName.contains(":")) {
                     baseName = baseName.split(":")[0].trim();
                 } else if (baseName.contains(" de ")) {
                     baseName = baseName.substring(0, baseName.indexOf(" de ") + 3).trim();
                 } else {
-                    baseName = "Avancer de";
+                    // Si le nom de base n'a pas "de", on l'ajoute proprement
+                    if (selectedAction.getType() == Type.REPEAT) {
+                        baseName = "Répéter";
+                    } else {
+                        baseName = baseName + " de";
+                    }
                 }
 
                 String unit = "pixels";
@@ -163,12 +169,12 @@ public class ProgramView extends VBox {
 
                 detailContent.getChildren().addAll(
                         new Label(baseName),
-                        createValueField(selectedAction, index),
+                        createValueFieldWithButtons(selectedAction, index), // Utilisation de la nouvelle méthode !
                         new Label(unit)
                 );
                 break;
 
-            default: // PEN_UP, PEN_DOWN...
+            default: // PEN_UP, PEN_DOWN, END_REPEAT...
                 detailContent.getChildren().add(new Label(selectedAction.displayName()));
                 break;
         }
@@ -182,7 +188,9 @@ public class ProgramView extends VBox {
         TextField nameField = new TextField();
         nameField.setPrefWidth(60);
 
-        nameField.setText(action.valueProperty().get().asText());
+        // On utilise bien le getter de la cible !
+        String targetName = action.getTargetVariableName();
+        nameField.setText(targetName != null ? targetName : "");
 
         nameField.textProperty().addListener((obs, old, newVal) -> {
             mainViewModel.updateVariableName(index, newVal.trim());
@@ -220,4 +228,41 @@ public class ProgramView extends VBox {
 
         return valueField;
     }
+
+
+    private HBox createValueFieldWithButtons(Action action, int index) {
+        TextField valueField = createValueField(action, index);
+        Button btnPlus = new Button("+");
+        Button btnMinus = new Button("-");
+
+        // Magie UI : Les boutons n'apparaissent que si le texte est un chiffre
+        BooleanBinding isLiteral = Bindings.createBooleanBinding(
+                () -> valueField.getText().trim().matches("-?\\d+"),
+                valueField.textProperty()
+        );
+
+        btnPlus.visibleProperty().bind(isLiteral);
+        btnPlus.managedProperty().bind(isLiteral);
+        btnMinus.visibleProperty().bind(isLiteral);
+        btnMinus.managedProperty().bind(isLiteral);
+
+        // Logique des boutons
+        btnPlus.setOnAction(e -> {
+            try {
+                int val = Integer.parseInt(valueField.getText().trim());
+                valueField.setText(String.valueOf(val + 1));
+            } catch(NumberFormatException ignored) {}
+        });
+        btnMinus.setOnAction(e -> {
+            try {
+                int val = Integer.parseInt(valueField.getText().trim());
+                valueField.setText(String.valueOf(val - 1));
+            } catch(NumberFormatException ignored) {}
+        });
+
+        HBox box = new HBox(5, valueField, btnPlus, btnMinus);
+        box.setAlignment(Pos.CENTER_LEFT);
+        return box;
+    }
+
 }

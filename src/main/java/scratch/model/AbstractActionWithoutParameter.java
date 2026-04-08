@@ -28,7 +28,7 @@ public abstract class AbstractActionWithoutParameter extends AbstractAction {
     }
 
     @Override
-    public ReadOnlyStringProperty validate(){
+    public ReadOnlyStringProperty validationMessageProperty(){
         return validationMessage;
     }
 

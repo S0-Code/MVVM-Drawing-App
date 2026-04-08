@@ -45,7 +45,7 @@ public class MoveForwardAction extends AbstractActionWithParameter{
     }
 
     @Override
-    public ReadOnlyStringProperty validate(){
+    public ReadOnlyStringProperty validationMessageProperty(){
         return validationMessage;
     }
 

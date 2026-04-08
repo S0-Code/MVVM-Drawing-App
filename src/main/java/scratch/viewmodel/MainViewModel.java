@@ -1,19 +1,14 @@
 package scratch.viewmodel;
 
-import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import scratch.model.*;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public class MainViewModel {
@@ -59,7 +54,7 @@ public class MainViewModel {
                 currentValueValid.set(true);
             } else {
                 Action currentAction = choosenActions.getchoosenActions().get(newIndex.intValue());
-                errorText.bind(currentAction.validate());
+                errorText.bind(currentAction.validationMessageProperty());
                 currentValueValid.bind(currentAction.isValidValueProperty());
             }
 
@@ -266,4 +261,9 @@ public class MainViewModel {
 
         choosenActions.updateActionVariableName(index, varName);
     }
+
+    public ObservableList<Variable> getMemoryVariables() {
+        return choosenActions.getMemoryVariables();
+    }
+
 }

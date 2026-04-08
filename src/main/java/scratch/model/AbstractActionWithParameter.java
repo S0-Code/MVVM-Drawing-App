@@ -2,6 +2,8 @@ package scratch.model;
 
 import javafx.beans.property.*;
 
+import java.util.Map;
+
 public abstract class AbstractActionWithParameter extends AbstractAction{
     private final ObjectProperty<VariableOrLitteral> value = new SimpleObjectProperty<>();
 
@@ -14,7 +16,7 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
 
     @Override
     public String displayWithValue() {
-        return getName() + " " + (value.get() != null ? value.get().asText() : "");
+        return getName() + " " + (value.get() != null ? value.get().getName() : "");
     }
 
     @Override
@@ -33,6 +35,16 @@ public abstract class AbstractActionWithParameter extends AbstractAction{
 
     @Override
     public String toString() {
-        return super.toString() + " " + (value.get() != null ? value.get().asText() : "");
+        return super.toString() + " " + (value.get() != null ? value.get().getName() : "");
     }
+
+    public void linkToMemory(Map<String, Variable> memory) {
+        VariableOrLitteral val = valueProperty().get();
+        if (val != null) {
+            // Si c'est un Literal, ça renverra le Literal.
+            // Si c'est une Variable, ça renverra celle de la Map.
+            valueProperty().set(val.linkToMemory(memory));
+        }
+    }
+
 }

@@ -2,6 +2,7 @@ package scratch.view;
 
 import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -11,6 +12,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
 import scratch.model.Line;
+import scratch.model.Variable;
 import scratch.viewmodel.MainViewModel;
 
 public class SheetView extends VBox {
@@ -29,7 +31,7 @@ public class SheetView extends VBox {
 
     private final Label turtleInfoLabel = new Label();
     private final Label variablesTitle = new Label("Variables");
-    private final TableView<Object> variablesTable = new TableView<>(); // Typage générique en attendant la liaison
+    private final TableView<Variable> variablesTable = new TableView<>();
     private final RadioButton autoExecRadio = new RadioButton("Exécution automatique");
     private final RadioButton manualExecRadio = new RadioButton("Exécution manuelle");
     private final ToggleGroup execModeGroup = new ToggleGroup();
@@ -89,20 +91,26 @@ public class SheetView extends VBox {
         mainViewModel.penAngleProperty().addListener((obs, oldA, newA) -> drawGrid());
     }
 
-    private void configVariablesTable() {
-        TableColumn<Object, String> nameCol = new TableColumn<>("Nom");
-        TableColumn<Object, String> valCol = new TableColumn<>("Valeur");
+    // Ajoute cet attribut en haut
+    private final Slider speedSlider = new Slider(1, 10, 5);
 
-        // Pour que les colonnes prennent toute la largeur disponible de manière équitable
+    private void configVariablesTable() {
+        // On type les colonnes avec 'Variable' !
+        TableColumn<Variable, String> nameCol = new TableColumn<>("Nom");
+        nameCol.setCellValueFactory(data -> data.getValue().nameProperty());
+
+        TableColumn<Variable, Number> valCol = new TableColumn<>("Valeur");
+        valCol.setCellValueFactory(data -> data.getValue().valueProperty());
+
         nameCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
         valCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
 
-        // Comportement par défaut comme sur l'image
         variablesTable.setPlaceholder(new Label("Aucun contenu dans la table"));
-        variablesTable.getColumns().addAll(nameCol, valCol);
+        variablesTable.getColumns().setAll(nameCol, valCol);
         variablesTable.setPrefHeight(120);
 
-        // TODO: Lier variablesTable.setItems(...) avec la mémoire du ViewModel
+        // On lie le tableau à la mémoire !
+        variablesTable.setItems((ObservableList) mainViewModel.getMemoryVariables());
     }
 
     private void configRadioButtons() {
@@ -110,9 +118,14 @@ public class SheetView extends VBox {
         manualExecRadio.setToggleGroup(execModeGroup);
         manualExecRadio.setSelected(true);
 
-        radioBox.getChildren().addAll(autoExecRadio, manualExecRadio);
+        //On lie la visibilité du slider au bouton "Automatique"
+        speedSlider.visibleProperty().bind(autoExecRadio.selectedProperty());
+        speedSlider.managedProperty().bind(speedSlider.visibleProperty());
+
+        radioBox.getChildren().addAll(autoExecRadio, manualExecRadio, speedSlider);
         radioBox.setAlignment(Pos.CENTER);
     }
+
 
     private void configTurtleInfoBinding() {
         // Met à jour le texte dynamiquement quand la tortue bouge ou tourne
