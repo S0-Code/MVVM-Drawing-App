@@ -106,16 +106,26 @@ public class IncrementVariable extends AbstractActionWithParameter {
 
     @Override
     public String displayWithValue() {
-        String varName = targetVariable.getName();
-        String val = valueProperty().get().getName();
-        return getName() + " " + varName + " de " + val;
+        // On récupère bien la Variable via .get() d'abord !
+        String varName = (targetVariable.get() != null && targetVariable.get().getName() != null)
+                ? targetVariable.get().getName() : "";
+
+        String val = (valueProperty().get() != null) ? valueProperty().get().getName() : "";
+
+        return getName() + varName + " de " + val;
     }
 
     @Override
     public Action copy() {
+        // utile pour le catalogue et le chargement
+        String varName = (targetVariable.get() != null && targetVariable.get().getName() != null)
+                ? targetVariable.get().getName() : "";
+
+        int storedVal = targetVariable.get() != null ? targetVariable.get().getStoredValue() : 0;
+
         IncrementVariable copy = new IncrementVariable(
                 getPen(),
-                new Variable(targetVariable.getName(), targetVariable.get().getStoredValue())
+                new Variable(varName, storedVal)
         );
 
         if (valueProperty().get() != null) {

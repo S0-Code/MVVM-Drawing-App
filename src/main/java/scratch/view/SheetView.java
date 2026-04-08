@@ -14,6 +14,10 @@ import javafx.scene.shape.Polygon;
 import scratch.model.Line;
 import scratch.model.Variable;
 import scratch.viewmodel.MainViewModel;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 public class SheetView extends VBox {
     private final int PEN_HEAD_SIZE = 2;
@@ -49,6 +53,7 @@ public class SheetView extends VBox {
         configRight();
         configVariablesTable();
         configRadioButtons();
+        configTimeline();
         configActions();
         configButtonsDisabling();
         configSheetButtonsText();
@@ -59,14 +64,24 @@ public class SheetView extends VBox {
     private void configRight() {
         configButtonsRight();
 
+        // 1. CRÉATION DE L'ENCADRÉ
+        VBox infoBox = new VBox(5, turtleInfoLabel, variablesTitle, variablesTable);
+        infoBox.setStyle("-fx-border-color: lightgray; -fx-border-width: 1px; -fx-padding: 8px; -fx-background-color: #f8f8f8;");
+
+        // --- LIGNES AJOUTÉES POUR SAUVER LES BOUTONS ---
+        // On permet au tableau et à l'encadré de s'étirer s'il y a de la place,
+        // ou de se compresser si la fenêtre est trop petite.
+        VBox.setVgrow(infoBox, Priority.ALWAYS);
+        VBox.setVgrow(variablesTable, Priority.ALWAYS);
+
+        // 2. ORDRE D'AJOUT DANS LA COLONNE PRINCIPALE
         this.getChildren().addAll(
                 sheetTitle,
                 canvasContainer,
-                turtleInfoLabel,
-                variablesTitle,
-                variablesTable,
-                radioBox,
-                buttonBoxRight
+                infoBox,          // L'encadré juste sous le canvas
+                radioBox,         // Les boutons radio
+                buttonBoxRight,   // Les boutons Charger/Exécuter
+                speedSlider       // Le slider tout en bas
         );
 
         overlay.getChildren().addAll(pen, headPen);
@@ -91,8 +106,9 @@ public class SheetView extends VBox {
         mainViewModel.penAngleProperty().addListener((obs, oldA, newA) -> drawGrid());
     }
 
-    // Ajoute cet attribut en haut
-    private final Slider speedSlider = new Slider(1, 10, 5);
+
+    private final Slider speedSlider = new Slider(0.01, 5, 3);
+    private final Timeline autoExecTimeline = new Timeline();
 
     private void configVariablesTable() {
         // On type les colonnes avec 'Variable' !
@@ -105,12 +121,26 @@ public class SheetView extends VBox {
         nameCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
         valCol.prefWidthProperty().bind(variablesTable.widthProperty().divide(2).subtract(1));
 
+
         variablesTable.setPlaceholder(new Label("Aucun contenu dans la table"));
+
         variablesTable.getColumns().setAll(nameCol, valCol);
+
+
+        // 1. Force les colonnes à s'ajuster parfaitement
+
+        variablesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+
+        // 2. Force une hauteur minimale pour empêcher la VBox de l'écraser
+        variablesTable.setMinHeight(50);
+
         variablesTable.setPrefHeight(120);
 
-        // On lie le tableau à la mémoire !
+
         variablesTable.setItems((ObservableList) mainViewModel.getMemoryVariables());
+
+
     }
 
     private void configRadioButtons() {
@@ -118,12 +148,38 @@ public class SheetView extends VBox {
         manualExecRadio.setToggleGroup(execModeGroup);
         manualExecRadio.setSelected(true);
 
-        //On lie la visibilité du slider au bouton "Automatique"
+        // On garde le binding de visibilité
         speedSlider.visibleProperty().bind(autoExecRadio.selectedProperty());
         speedSlider.managedProperty().bind(speedSlider.visibleProperty());
 
-        radioBox.getChildren().addAll(autoExecRadio, manualExecRadio, speedSlider);
+        // Style du slider (graduations)
+        speedSlider.setShowTickLabels(true);
+        speedSlider.setShowTickMarks(true);
+        speedSlider.setMajorTickUnit(1);
+
+
+        radioBox.getChildren().addAll(autoExecRadio, manualExecRadio);
         radioBox.setAlignment(Pos.CENTER);
+    }
+
+    private void configTimeline() {
+        // La durée de base est de 1 seconde
+        KeyFrame keyFrame = new KeyFrame(Duration.seconds(1), event -> {
+            if (mainViewModel.canExecute().get()) {
+                mainViewModel.execute();
+            } else {
+                autoExecTimeline.stop(); // S'arrête tout seul à la fin du programme
+            }
+        });
+
+        autoExecTimeline.getKeyFrames().add(keyFrame);
+        autoExecTimeline.setCycleCount(Animation.INDEFINITE);
+
+        // On lie le rate à (1.0 / valeur_du_slider)
+        // Bindings.divide() permet de créer cette relation mathématique dynamiquement
+        autoExecTimeline.rateProperty().bind(
+                Bindings.divide(1.0, speedSlider.valueProperty())
+        );
     }
 
 
@@ -131,11 +187,11 @@ public class SheetView extends VBox {
         // Met à jour le texte dynamiquement quand la tortue bouge ou tourne
         turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() ->
                         String.format("Tortue : x = %.1f, y = %.1f, direction = %.1f °",
-                                mainViewModel.getXPositionProperty().get(),
-                                mainViewModel.getYPositionProperty().get(),
+                                mainViewModel.getXPositionProperty().get() - 250, // Décalage X
+                                mainViewModel.getYPositionProperty().get() - 250, // Décalage Y
                                 mainViewModel.penAngleProperty().get()),
-                mainViewModel.penPositionProperty(), // On écoute le changement de Point
-                mainViewModel.penAngleProperty()     // Et le changement d'angle
+                mainViewModel.penPositionProperty(),
+                mainViewModel.penAngleProperty()
         ));
     }
 
@@ -167,7 +223,8 @@ public class SheetView extends VBox {
     }
 
     private void drawLines(GraphicsContext gc) {
-        for (Line line : mainViewModel.getLines()){
+
+        for (Line line : mainViewModel.getLines()) {
             double[] coordinates = line.getCoordinates();
             gc.setStroke(Color.RED);
             gc.setLineWidth(2);
@@ -197,11 +254,33 @@ public class SheetView extends VBox {
     }
 
     private void configActions() {
-        sheetButton1.setOnAction(e -> mainViewModel.loadActionsOrReset());
-        sheetButton2.setOnAction(e -> mainViewModel.execute());
+        sheetButton1.setOnAction(e -> {
+            autoExecTimeline.stop(); // Sécurité : on arrête tout si on recharge/réinitialise
+            mainViewModel.loadActionsOrReset();
+        });
 
-        // TODO: Ajouter des écouteurs sur les radio boutons si le ViewModel doit savoir
-        // quel mode d'exécution est sélectionné (Automatique ou Manuel).
+        sheetButton2.setOnAction(e -> {
+            if (autoExecRadio.isSelected()) {
+                // Mode Automatique : Gérer Play / Pause
+                if (autoExecTimeline.getStatus() == Animation.Status.RUNNING) {
+                    autoExecTimeline.pause();
+                } else {
+                    if (mainViewModel.canExecute().get()) {
+                        autoExecTimeline.play();
+                    }
+                }
+            } else {
+                // Mode Manuel : Comportement classique "pas à pas"
+                mainViewModel.execute();
+            }
+        });
+
+        // Sécurité : si on coche "Exécution manuelle" alors que ça tournait en auto, on stoppe
+        execModeGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            if (newToggle == manualExecRadio) {
+                autoExecTimeline.stop();
+            }
+        });
     }
 
     private void configButtonsDisabling() {
@@ -211,12 +290,26 @@ public class SheetView extends VBox {
 
     private void configSheetButtonsText() {
         sheetButton1.textProperty().bind(mainViewModel.loadOrReset());
-        sheetButton2.textProperty().bind(mainViewModel.executeOrNext());
+
+        // Le texte s'adapte au mode choisi ET à l'état de la Timeline
+        sheetButton2.textProperty().bind(Bindings.createStringBinding(() -> {
+                    if (autoExecRadio.isSelected()) {
+                        return autoExecTimeline.getStatus() == Animation.Status.RUNNING ? "Pause" : "Play";
+                    } else {
+                        return mainViewModel.executeOrNext().get();
+                    }
+                },
+                autoExecRadio.selectedProperty(),
+                autoExecTimeline.statusProperty(),
+                mainViewModel.executeOrNext()));
     }
 
     private void beautify() {
         this.setSpacing(10);
-        this.setPadding(new javafx.geometry.Insets(10));
+
+        // On met 30 pixels en bas pour bien aérer sous le slider
+        this.setPadding(new javafx.geometry.Insets(10, 10, 30, 10));
+
         this.setAlignment(Pos.TOP_LEFT);
 
         this.canvasContainer.setStyle("-fx-border-color: #bdbdbd; -fx-background-color: white;");

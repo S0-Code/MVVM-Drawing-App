@@ -20,10 +20,8 @@ public class Program {
     );
     private final Map<String, Variable> variables = new HashMap<>();
 
-    // À ajouter en haut avec tes autres attributs
     private final ObservableList<Variable> memoryVariables = FXCollections.observableArrayList();
 
-    // À ajouter pour que le ViewModel puisse la récupérer
     public ObservableList<Variable> getMemoryVariables() {
         return memoryVariables;
     }
@@ -37,7 +35,7 @@ public class Program {
             }
         });
         currentIndex.addListener((obs, oldVal, newVal) -> {
-            if(newVal.intValue() < 0 || newVal.intValue() >= choosenActions.size()) {
+            if (newVal.intValue() < 0 || newVal.intValue() >= choosenActions.size()) {
                 isExecuting.set(false);
             } else {
                 isExecuting.set(true);
@@ -48,9 +46,53 @@ public class Program {
     private boolean validateProgram() {
         boolean penIsDown = true;
         boolean errorInValue = false;
+
+        // On commence dans la phase des déclarations
+        boolean declarationPhase = true;
+        // Compteur pour savoir si on est dans une boucle
+        int loopDepth = 0;
+
         int index = 0;
-        while (index < choosenActions.size() && !errorInValue ) {
+        while (index < choosenActions.size() && !errorInValue) {
             Action action = choosenActions.get(index);
+
+            // DÉCLARATIONS EN TÊTE
+            if (action.getType().equals(Type.VAR_DECLARATION)) {
+                // Si on tombe sur une déclaration mais que la phase est terminée -> Invalide
+                if (!declarationPhase) {
+                    return false;
+                }
+            } else {
+                // Dès qu'on lit une action qui n'est PAS une déclaration (Avancer, Répéter...),
+                // la phase des déclarations est définitivement close.
+                declarationPhase = false;
+            }
+
+            // PAS D'ASSIGNATION DANS UN REPEAT
+            if (action.opensRepeatBlock()) {
+                loopDepth++;
+            } else if (action.closesRepeatBlock()) {
+                loopDepth--;
+            }
+
+            if (action.getType().equals(Type.VAR_ASSIGNMENT)) {
+                // Si on est dans au moins une boucle, c'est interdit !
+                if (loopDepth > 0) {
+                    return false;
+                }
+            }
+
+            // PAS D'ASSIGNATION DANS UN REPEAT ET ÉQUILIBRE DES BOUCLES
+            if (action.opensRepeatBlock()) {
+                loopDepth++;
+            } else if (action.closesRepeatBlock()) {
+                loopDepth--;
+                // Si on descend en dessous de 0, on a un END_REPEAT orphelin !
+                if (loopDepth < 0) {
+                    return false;
+                }
+            }
+
             if (action.getType().equals(Type.PEN_UP)) {
                 if (!penIsDown)
                     return false;
@@ -68,13 +110,18 @@ public class Program {
                 errorInValue = true;
 
 
-
-
             ++index;
         }
+
+        // Si à la fin, on a encore des boucles ouvertes, c'est invalide !
+        if (loopDepth != 0) {
+            return false;
+        }
+
         return !errorInValue;
 
     }
+
     public ReadOnlyBooleanProperty isValidProgramProperty() {
         return isValidProgram;
     }
@@ -82,6 +129,7 @@ public class Program {
     public ObservableList<Action> getchoosenActions() {
         return FXCollections.unmodifiableObservableList(choosenActions);
     }
+
     public ObservableList<Action> choosenActionsProperty() {
         return choosenActions;
     }
@@ -108,7 +156,7 @@ public class Program {
     }
 
     public void downAction(int index) {
-        if (index >= 0 && index < choosenActions.size() -1) {
+        if (index >= 0 && index < choosenActions.size() - 1) {
             Action action = choosenActions.set(index, choosenActions.get(index + 1));
             choosenActions.set(index + 1, action);
         }
@@ -163,7 +211,7 @@ public class Program {
     }
 
     public void next() {
-        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
+        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()) {
             Action action = choosenActions.get(currentIndex.get());
 
             // On exécute l'action (Pour Repeat, ça reset juste son compteur)
@@ -272,7 +320,7 @@ public class Program {
             if (parts.length == 3) {
                 // Ex: VAR_ASSIGNMENT;nb;45
                 // Si l'action n'a pas de cible, la méthode est ignorée !
-                copy.setTargetVariable(new Variable(parts[1].trim()));
+                copy.setTargetVariableName(parts[1].trim());
                 copy.setValue(parseValue(parts[2].trim()));
             } else if (parts.length == 2) {
                 if (type == Type.VAR_DECLARATION) {
@@ -283,7 +331,6 @@ public class Program {
                     copy.setValue(parseValue(parts[1].trim()));
                 }
             }
-            // Si parts.length == 1 (Ex: PEN_UP; ou déclaration vide), on garde les défauts.
 
             choosenActions.add(copy);
         }

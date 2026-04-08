@@ -18,7 +18,7 @@ public class Repeat extends AbstractActionWithParameter {
         super(pen);
         setName("Répéter");
         setType(Type.REPEAT);
-        setValue(new Literal(1));
+        setValue(new Literal(4));
     }
 
     @Override
