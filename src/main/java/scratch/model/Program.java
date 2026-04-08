@@ -20,10 +20,8 @@ public class Program {
     );
     private final Map<String, Variable> variables = new HashMap<>();
 
-    // À ajouter en haut avec tes autres attributs
     private final ObservableList<Variable> memoryVariables = FXCollections.observableArrayList();
 
-    // À ajouter pour que le ViewModel puisse la récupérer
     public ObservableList<Variable> getMemoryVariables() {
         return memoryVariables;
     }
@@ -37,7 +35,7 @@ public class Program {
             }
         });
         currentIndex.addListener((obs, oldVal, newVal) -> {
-            if(newVal.intValue() < 0 || newVal.intValue() >= choosenActions.size()) {
+            if (newVal.intValue() < 0 || newVal.intValue() >= choosenActions.size()) {
                 isExecuting.set(false);
             } else {
                 isExecuting.set(true);
@@ -49,7 +47,7 @@ public class Program {
         boolean penIsDown = true;
         boolean errorInValue = false;
         int index = 0;
-        while (index < choosenActions.size() && !errorInValue ) {
+        while (index < choosenActions.size() && !errorInValue) {
             Action action = choosenActions.get(index);
             if (action.getType().equals(Type.PEN_UP)) {
                 if (!penIsDown)
@@ -68,13 +66,12 @@ public class Program {
                 errorInValue = true;
 
 
-
-
             ++index;
         }
         return !errorInValue;
 
     }
+
     public ReadOnlyBooleanProperty isValidProgramProperty() {
         return isValidProgram;
     }
@@ -82,6 +79,7 @@ public class Program {
     public ObservableList<Action> getchoosenActions() {
         return FXCollections.unmodifiableObservableList(choosenActions);
     }
+
     public ObservableList<Action> choosenActionsProperty() {
         return choosenActions;
     }
@@ -108,7 +106,7 @@ public class Program {
     }
 
     public void downAction(int index) {
-        if (index >= 0 && index < choosenActions.size() -1) {
+        if (index >= 0 && index < choosenActions.size() - 1) {
             Action action = choosenActions.set(index, choosenActions.get(index + 1));
             choosenActions.set(index + 1, action);
         }
@@ -163,7 +161,7 @@ public class Program {
     }
 
     public void next() {
-        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
+        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()) {
             Action action = choosenActions.get(currentIndex.get());
 
             // On exécute l'action (Pour Repeat, ça reset juste son compteur)
@@ -272,7 +270,7 @@ public class Program {
             if (parts.length == 3) {
                 // Ex: VAR_ASSIGNMENT;nb;45
                 // Si l'action n'a pas de cible, la méthode est ignorée !
-                copy.setTargetVariable(new Variable(parts[1].trim()));
+                copy.setTargetVariableName(parts[1].trim());
                 copy.setValue(parseValue(parts[2].trim()));
             } else if (parts.length == 2) {
                 if (type == Type.VAR_DECLARATION) {
@@ -283,7 +281,6 @@ public class Program {
                     copy.setValue(parseValue(parts[1].trim()));
                 }
             }
-            // Si parts.length == 1 (Ex: PEN_UP; ou déclaration vide), on garde les défauts.
 
             choosenActions.add(copy);
         }
