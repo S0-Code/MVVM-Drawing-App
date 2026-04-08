@@ -16,6 +16,7 @@ public class MainViewModel {
             catalogIndex = new SimpleIntegerProperty(-1);
     private final StringProperty errorText = new SimpleStringProperty("");
     private final BooleanProperty currentValueValid = new SimpleBooleanProperty(true);
+    private final BooleanProperty hasRuntimeError = new SimpleBooleanProperty(false);
 
 
     private final Program choosenActions;
@@ -107,11 +108,14 @@ public class MainViewModel {
         return Bindings.createBooleanBinding(() -> {
                     int idx = choosenActions.currentIndexProperty().get();
                     int size = choosenActions.getchoosenActions().size();
-                    return idx >= 0 && idx < size && !choosenActions.changedWhileExecutingProperty().get();
+                    return idx >= 0 && idx < size
+                            && !choosenActions.changedWhileExecutingProperty().get()
+                            && !hasRuntimeError.get();
                 },
                 choosenActions.currentIndexProperty(),
                 choosenActions.getchoosenActions(),
-                choosenActions.changedWhileExecutingProperty());
+                choosenActions.changedWhileExecutingProperty(),
+                hasRuntimeError);
     }
 
     private int getChoosenIndex() {
@@ -171,6 +175,9 @@ public class MainViewModel {
     }
 
     public void loadActionsOrReset(){
+
+        hasRuntimeError.set(false);
+
         if (loadOrReset.get().equals("Réinitialiser") ){
             choosenActions.resetCurrentindex();
             executeOrNext.set("Exécuter");
@@ -182,13 +189,40 @@ public class MainViewModel {
 
     }
 
-    public void execute(){
-        if (executeOrNext.get().equals("Exécuter")){
+    public void execute() {
+        if (executeOrNext.get().equals("Exécuter")) {
             executeOrNext.setValue("Suivant");
-        }else {
-            choosenActions.execute();
-        }
+        } else {
+            int idx = choosenActions.currentIndexProperty().get();
+            Action currentAction = choosenActions.getchoosenActions().get(idx);
 
+            // On initialise un flag pour savoir si on doit bloquer l'action
+            boolean isRuntimeError = false;
+
+            // --- VÉRIFICATION RUNTIME ---
+            if (currentAction.getType() == Type.MOVE_FORWARD) {
+                VariableOrLitteral valueObj = currentAction.valueProperty().get();
+                if (valueObj != null) {
+                    int distance = valueObj.resolve();
+
+                    if (distance > 100) {
+                        isRuntimeError = true; // On lève le drapeau !
+                        hasRuntimeError.set(true); // Bloque le moteur
+
+                        // Force l'affichage du texte rouge dans ProgramView !
+                        errorText.unbind();
+                        errorText.set("Runtime Error");
+                        currentValueValid.unbind();
+                        currentValueValid.set(false);
+                    }
+                }
+            }
+
+            // On lance l'exécution de l'action UNIQUEMENT s'il n'y a pas d'erreur
+            if (!isRuntimeError) {
+                choosenActions.execute();
+            }
+        }
     }
 
     public ObservableList<Action> getCatalogActions() {

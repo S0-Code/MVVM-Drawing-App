@@ -46,9 +46,53 @@ public class Program {
     private boolean validateProgram() {
         boolean penIsDown = true;
         boolean errorInValue = false;
+
+        // On commence dans la phase des déclarations
+        boolean declarationPhase = true;
+        // Compteur pour savoir si on est dans une boucle
+        int loopDepth = 0;
+
         int index = 0;
         while (index < choosenActions.size() && !errorInValue) {
             Action action = choosenActions.get(index);
+
+            // DÉCLARATIONS EN TÊTE
+            if (action.getType().equals(Type.VAR_DECLARATION)) {
+                // Si on tombe sur une déclaration mais que la phase est terminée -> Invalide
+                if (!declarationPhase) {
+                    return false;
+                }
+            } else {
+                // Dès qu'on lit une action qui n'est PAS une déclaration (Avancer, Répéter...),
+                // la phase des déclarations est définitivement close.
+                declarationPhase = false;
+            }
+
+            // PAS D'ASSIGNATION DANS UN REPEAT
+            if (action.opensRepeatBlock()) {
+                loopDepth++;
+            } else if (action.closesRepeatBlock()) {
+                loopDepth--;
+            }
+
+            if (action.getType().equals(Type.VAR_ASSIGNMENT)) {
+                // Si on est dans au moins une boucle, c'est interdit !
+                if (loopDepth > 0) {
+                    return false;
+                }
+            }
+
+            // PAS D'ASSIGNATION DANS UN REPEAT ET ÉQUILIBRE DES BOUCLES
+            if (action.opensRepeatBlock()) {
+                loopDepth++;
+            } else if (action.closesRepeatBlock()) {
+                loopDepth--;
+                // Si on descend en dessous de 0, on a un END_REPEAT orphelin !
+                if (loopDepth < 0) {
+                    return false;
+                }
+            }
+
             if (action.getType().equals(Type.PEN_UP)) {
                 if (!penIsDown)
                     return false;
@@ -68,6 +112,12 @@ public class Program {
 
             ++index;
         }
+
+        // Si à la fin, on a encore des boucles ouvertes, c'est invalide !
+        if (loopDepth != 0) {
+            return false;
+        }
+
         return !errorInValue;
 
     }
