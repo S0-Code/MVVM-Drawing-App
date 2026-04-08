@@ -129,31 +129,71 @@ public class Program {
         choosenActions.clear();
     }
 
-    public void next() {
-        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
-            Action action = choosenActions.get(currentIndex.get());
-            action.execute();
-            currentIndex.set(currentIndex.get() +1);
+    public void loadActions() {
+        currentIndex.set(-1);
+        changedWhileExecuting.set(false);
+        variables.clear();
+        memoryVariables.clear();
+
+        // 1. On associe les "Répéter" avec leurs "Fin Répéter" par leurs index !
+        java.util.Stack<Integer> stack = new java.util.Stack<>();
+        for (int i = 0; i < choosenActions.size(); i++) {
+            Action action = choosenActions.get(i);
+            // Réinitialisation de sécurité
+            action.setMatchingIndex(-1);
+
+            if (action.opensRepeatBlock()) {
+                stack.push(i);
+            } else if (action.closesRepeatBlock()) {
+                if (!stack.isEmpty()) {
+                    int startIdx = stack.pop();
+                    choosenActions.get(startIdx).setMatchingIndex(i); // Repeat connait son End
+                    action.setMatchingIndex(startIdx); // End connait son Repeat
+                }
+            }
         }
 
-    }
-
-    public void loadActions() {
-        currentIndex.set(-1); // <-- On met à -1 comme dans le constructeur de base
-        changedWhileExecuting.set(false);
-        variables.clear(); // On vide la mémoire
-        memoryVariables.clear(); // On vide la liste UI
-
-        // On distribue les références
+        // 2. On distribue la mémoire
         for (Action action : choosenActions) {
             action.linkToMemory(variables);
         }
 
-        // On transfère les variables uniques de la Map vers la liste UI
         memoryVariables.addAll(variables.values());
-
-        // On est prêt à lire la 1ère action
         currentIndex.set(0);
+    }
+
+    public void next() {
+        if (currentIndex.get() >= 0 && currentIndex.get() < choosenActions.size()){
+            Action action = choosenActions.get(currentIndex.get());
+
+            // On exécute l'action (Pour Repeat, ça reset juste son compteur)
+            action.execute();
+
+            // Par défaut, on passe à la ligne suivante
+            int nextIndex = currentIndex.get() + 1;
+
+            // LOGIQUE DE SAUT (Jump)
+            if (action.opensRepeatBlock()) {
+                // Si la valeur est <= 0, on zappe toute la boucle
+                if (!action.shouldEnterLoop()) {
+                    int endIndex = action.getMatchingIndex();
+                    if (endIndex != -1) {
+                        nextIndex = endIndex + 1; // On saute au-delà du EndRepeat
+                    }
+                }
+            } else if (action.closesRepeatBlock()) {
+                // On est à la fin ! Faut-il remonter ?
+                int startIndex = action.getMatchingIndex();
+                if (startIndex != -1) {
+                    Action repeatAction = choosenActions.get(startIndex);
+                    if (repeatAction.shouldRepeat()) {
+                        nextIndex = startIndex + 1; // BOOM ! Le curseur remonte !
+                    }
+                }
+            }
+
+            currentIndex.set(nextIndex);
+        }
     }
 
     public void execute() {
@@ -226,20 +266,24 @@ public class Program {
                 .findFirst()
                 .orElse(null);
 
-
         if (catalogAction != null) {
             Action copy = catalogAction.copy();
 
             if (parts.length == 3) {
                 // Ex: VAR_ASSIGNMENT;nb;45
-                // Le polymorphisme fait le travail : si l'action n'a pas de cible, la méthode est ignorée !
+                // Si l'action n'a pas de cible, la méthode est ignorée !
                 copy.setTargetVariable(new Variable(parts[1].trim()));
                 copy.setValue(parseValue(parts[2].trim()));
             } else if (parts.length == 2) {
-                // Ex: MOVE_FORWARD;30  ou  VAR_DECLARATION;nb
-                copy.setValue(parseValue(parts[1].trim()));
+                if (type == Type.VAR_DECLARATION) {
+                    // On charge le nom dans la Cible !
+                    copy.setTargetVariableName(parts[1].trim());
+                } else {
+                    // Ex: MOVE_FORWARD;30
+                    copy.setValue(parseValue(parts[1].trim()));
+                }
             }
-            // Si parts.length == 1 (Ex: PEN_UP;), on n'a rien à configurer.
+            // Si parts.length == 1 (Ex: PEN_UP; ou déclaration vide), on garde les défauts.
 
             choosenActions.add(copy);
         }
@@ -278,14 +322,18 @@ public class Program {
 
         // 1. Actions sans paramètre (Stylo et Fin de boucle)
         if (type == Type.PEN_UP || type == Type.PEN_DOWN || type == Type.END_REPEAT) {
-            return type.name() + ";"; // Plus de ;0 !
+            return type.name() + ";";
         }
         // 2. Actions à DEUX paramètres (Cible et Valeur)
         else if (type == Type.VAR_ASSIGNMENT || type == Type.INCREMENT_VARIABLE) {
             VariableOrLitteral value = action.valueProperty().get();
             return type.name() + ";" + action.getTargetVariableName() + ";" + (value != null ? value.getName() : "");
         }
-        // 3. Actions à UN paramètre (Avancer, Tourner, Repeat, Declaration)
+        // 3. VarDeclaration utilise sa Cible (Target) !
+        else if (type == Type.VAR_DECLARATION) {
+            return type.name() + ";" + action.getTargetVariableName();
+        }
+        // 4. Actions à UN paramètre (Avancer, Tourner, Repeat)
         else {
             VariableOrLitteral value = action.valueProperty().get();
             return type.name() + ";" + (value != null ? value.getName() : "");
@@ -318,7 +366,7 @@ public class Program {
 
     public void updateActionVariableName(int index, String varName) {
         Action action = choosenActions.get(index);
-        // Polymorphisme pur : met à jour la cible
+        // Met à jour la cible
         action.setTargetVariableName(varName);
 
         isValidProgram.set(validateProgram());

@@ -5,6 +5,9 @@ public abstract class AbstractAction implements Action{
     private Pen pen;
     private Type type;
 
+    private int matchingIndex = -1;
+
+
     public AbstractAction(Pen pen) {
         this.pen = pen;
     }
@@ -30,6 +33,16 @@ public abstract class AbstractAction implements Action{
 
     public String getName() {
         return name;
+    }
+
+    @Override
+    public void setMatchingIndex(int index) {
+        this.matchingIndex = index;
+    }
+
+    @Override
+    public int getMatchingIndex() {
+        return this.matchingIndex;
     }
 
     @Override

@@ -73,4 +73,17 @@ public interface Action {
 
     // Le Program donnera sa Map à l'action pour qu'elle s'y branche
     default void linkToMemory(Map<String, Variable> memory) {}
+
+// --- GESTION DES SAUTS POUR L'INTERFACE (POINTEUR D'INSTRUCTION) ---
+
+    // Permet de lier un "Répéter" avec son "Fin Répéter"
+    default void setMatchingIndex(int index) {}
+    default int getMatchingIndex() { return -1; }
+
+    // Demande au Répéter s'il doit faire un tour de plus
+    default boolean shouldRepeat() { return false; }
+
+    // Demande au Répéter s'il doit entrer dans la boucle (si valeur > 0)
+    default boolean shouldEnterLoop() { return true; }
 }
+

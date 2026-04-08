@@ -3,50 +3,22 @@ package scratch.model;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
 
-import java.util.List;
 
-public class Repeat extends AbstractActionWithParameter{
+public class Repeat extends AbstractActionWithParameter {
 
-//    private ObservableList<Action> repeatActions = FXCollections.observableArrayList(
-//            item -> {
-//                if(item.valueProperty() != null)
-//                    return new Observable[]{ item.valueProperty() };
-//                else
-//                    return new Observable[]{};
-//            }
-//    );
+    private int targetCount = 0;
+    private int currentCount = 0;
+
+    private final ReadOnlyStringWrapper validationMessage =
+            new ReadOnlyStringWrapper("Le nombre de répétitions doit être > 0");
 
     public Repeat(Pen pen) {
         super(pen);
-        setName("Repeat");
+        setName("Répéter");
         setType(Type.REPEAT);
         setValue(new Literal(1));
-    }
-
-    @Override
-    public void execute() {
-    //ne fais rien
-    }
-
-    @Override
-    public BooleanBinding isValidValueProperty() {
-        return Bindings.createBooleanBinding(()->{
-            VariableOrLitteral v = valueProperty().get();
-            return v!=null && v.isValid(1,100);
-        }, valueProperty());
-    }
-
-    @Override
-    public Action copy() {
-        Action action = new Repeat(getPen());
-        action.setValue(this.valueProperty().get().copy());
-        return action;
-    }
-
-    @Override
-    public ReadOnlyStringProperty validationMessageProperty() {
-        return null;
     }
 
     @Override
@@ -55,9 +27,40 @@ public class Repeat extends AbstractActionWithParameter{
     }
 
     @Override
-    public String getRepeatCounterVariableName() {
-        VariableOrLitteral value = valueProperty().get();
-        List<String> names = value == null ? List.of() : value.getReferencedVariableNames();
-        return names.isEmpty() ? null : names.get(0);
+    public void execute() {
+        // Au moment où on passe sur "Répéter", on initialise le compteur !
+        targetCount = valueProperty().get().resolve();
+        currentCount = 0;
     }
+
+    @Override
+    public boolean shouldEnterLoop() {
+        return targetCount > 0; // Si c'est 0 ou moins, on sautera la boucle
+    }
+
+    @Override
+    public boolean shouldRepeat() {
+        currentCount++; // Un tour de fait !
+        return currentCount < targetCount; // Reste-t-il des tours ?
+    }
+
+    @Override
+    public BooleanBinding isValidValueProperty() {
+        return Bindings.createBooleanBinding(() -> {
+            VariableOrLitteral val = valueProperty().get();
+            return val != null && val.isValid(1, Integer.MAX_VALUE);
+        }, valueProperty());
+    }
+
+    @Override
+    public Action copy() {
+        Repeat copy = new Repeat(getPen());
+        if (valueProperty().get() != null) {
+            copy.setValue(valueProperty().get().copy());
+        }
+        return copy;
+    }
+
+    @Override
+    public ReadOnlyStringProperty validationMessageProperty() { return validationMessage; }
 }
