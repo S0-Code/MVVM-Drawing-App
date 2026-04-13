@@ -36,7 +36,7 @@ public class Sheet {
     }
 
     public void reset() {
-        pen.setPosition(new Point(250,250));
+        pen.setPosition(new Point(200,200));
         pen.setAngle(0);
         pen.penDown();
         lines.clear();

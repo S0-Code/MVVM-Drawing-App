@@ -3,7 +3,7 @@ package scratch.model;
 import javafx.beans.property.*;
 
 public class Pen {
-    private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(250, 250));
+    private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(200, 200));
     private final DoubleProperty angle = new SimpleDoubleProperty(0);
     private Boolean penIsDown = true;
 
