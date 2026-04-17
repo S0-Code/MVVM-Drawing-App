@@ -237,16 +237,19 @@ public class Program {
         return choosenActions;
     }
 
-    public void addAction(int catalogIndex) {
+    // On ajoute un paramètre 'insertionIndex'
+    public void addAction(int catalogIndex, int insertionIndex) {
         Action action = Catalog.getAction(catalogIndex);
         if (action != null) {
             Action copy = action.copy();
-            int insertPos = currentIndex.get() + 1;
 
-            if (insertPos > 0 && insertPos <= choosenActions.size()) {
+            // On utilise l'index envoyé par le ViewModel (la sélection UI)
+            int insertPos = insertionIndex + 1;
+
+            if (insertPos >= 0 && insertPos <= choosenActions.size()) {
                 choosenActions.add(insertPos, copy);
             } else {
-                choosenActions.add(copy); // Ajout à la fin si rien n'est sélectionné
+                choosenActions.add(copy);
             }
         }
     }
