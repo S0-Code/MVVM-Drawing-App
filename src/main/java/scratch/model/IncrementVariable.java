@@ -76,9 +76,10 @@ public class IncrementVariable extends AbstractActionWithParameter {
         if (target != null) {
             String name = target.getName();
             if (name != null && !name.trim().isEmpty()) {
-                memory.putIfAbsent(name, new Variable(name, 0));
-                // On remplace la cible locale par celle de la mémoire
-                targetVariable.set(memory.get(name));
+                Variable existing = memory.get(name);
+                if (existing != null) {
+                    targetVariable.set(existing);
+                }
             }
         }
     }
