@@ -194,6 +194,7 @@ public class ProgramView extends VBox {
 
         nameField.textProperty().addListener((obs, old, newVal) -> {
             mainViewModel.updateVariableName(index, newVal.trim());
+            choosenActions.refresh();
         });
 
         return nameField;
@@ -219,6 +220,7 @@ public class ProgramView extends VBox {
                 }
             }
             mainViewModel.updateValue(index, value);
+            choosenActions.refresh();
         });
 
         javafx.application.Platform.runLater(() -> {

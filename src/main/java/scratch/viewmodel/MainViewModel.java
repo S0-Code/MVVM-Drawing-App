@@ -133,7 +133,9 @@ public class MainViewModel {
 
     public void addAction() {
         int idx = catalogIndex.get();
-        choosenActions.addAction(idx);
+        int insertPos = choosenIndex.get();
+        if (insertPos == -1) insertPos = choosenActions.getchoosenActions().size()-1;
+        choosenActions.addAction(idx, insertPos);
     }
 
     public void upAction() {
