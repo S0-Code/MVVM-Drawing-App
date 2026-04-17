@@ -25,5 +25,11 @@ public class PenUpAction extends AbstractActionWithoutParameter{
         return new PenUpAction(this);
     }
 
-
+    @Override
+    public String getRuntimeError(Sheet sheet) {
+        if (!sheet.penIsDownProperty().get()) {
+            return "Runtime Error";
+        }
+        return null;
+    }
 }

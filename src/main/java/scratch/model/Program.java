@@ -5,10 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
@@ -45,82 +42,188 @@ public class Program {
 
     private boolean validateProgram() {
         boolean penIsDown = true;
-        boolean errorInValue = false;
-
-        // On commence dans la phase des déclarations
         boolean declarationPhase = true;
-        // Compteur pour savoir si on est dans une boucle
         int loopDepth = 0;
+        Set<String> declaredVariables = new HashSet<>();
 
-        int index = 0;
-        while (index < choosenActions.size() && !errorInValue) {
+        for (int index = 0; index < choosenActions.size(); index++) {
             Action action = choosenActions.get(index);
-
-            // DÉCLARATIONS EN TÊTE
+            //Avant d'utiliser une variable on vérifie qu'elle a bien été déclarée
             if (action.getType().equals(Type.VAR_DECLARATION)) {
-                // Si on tombe sur une déclaration mais que la phase est terminée -> Invalide
-                if (!declarationPhase) {
+                String declaredName = action.getTargetVariableName();
+                if (declaredName == null || declaredName.isBlank()) {
                     return false;
                 }
-            } else {
-                // Dès qu'on lit une action qui n'est PAS une déclaration (Avancer, Répéter...),
-                // la phase des déclarations est définitivement close.
+
+                declaredName = declaredName.trim();
+
+                // Interdit de déclarer plusieurs fois une variable du même nom
+                if (declaredVariables.contains(declaredName)) {
+                    return false;
+                }
+
+                declaredVariables.add(declaredName);
+            }else {
+                for (String varName : action.getUsedVariableNames()) {
+                    if (varName != null && !varName.isBlank() && !declaredVariables.contains(varName)) {
+                        return false;
+                    }
+                }
+            }
+
+            // Les déclarations doivent rester regroupées en tête de programme
+            if (!isDeclarationPlacementValid(action, declarationPhase)) {
+                return false;
+            }
+            if (action.getType() != Type.VAR_DECLARATION) {
                 declarationPhase = false;
             }
 
-            // PAS D'ASSIGNATION DANS UN REPEAT
-            if (action.opensRepeatBlock()) {
-                loopDepth++;
-            } else if (action.closesRepeatBlock()) {
-                loopDepth--;
+            // Si une action a déjà une valeur invalide, le programme est invalide
+            if (!action.isValidValueProperty().get()) {
+                return false;
             }
 
-            if (action.getType().equals(Type.VAR_ASSIGNMENT)) {
-                // Si on est dans au moins une boucle, c'est interdit !
-                if (loopDepth > 0) {
+            // On vérifie que la suite PEN_UP / PEN_DOWN reste cohérente
+            if (!isPenSequenceValid(action, penIsDown)) {
+                return false;
+            }
+            penIsDown = updatePenState(action, penIsDown);
+
+            if (action.opensRepeatBlock()) {
+                // On retrouve la fin du bloc
+                int endIndex = findMatchingEndRepeat(index);
+                if (endIndex == -1) {
                     return false;
                 }
-            }
 
-            // PAS D'ASSIGNATION DANS UN REPEAT ET ÉQUILIBRE DES BOUCLES
-            if (action.opensRepeatBlock()) {
+                // Si le repeat est piloté par une variable, cette variable ne peut pas être modifiée dans le bloc
+                String loopVariableName = getLoopVariableName(action);
+                if (loopVariableName != null && isLoopCounterModified(loopVariableName, index, endIndex)) {
+                    return false;
+                }
+
                 loopDepth++;
             } else if (action.closesRepeatBlock()) {
+                // Un END_REPEAT sans ouverture correspondante rend la structure invalide
                 loopDepth--;
-                // Si on descend en dessous de 0, on a un END_REPEAT orphelin !
                 if (loopDepth < 0) {
                     return false;
                 }
             }
-
-            if (action.getType().equals(Type.PEN_UP)) {
-                if (!penIsDown)
-                    return false;
-                else
-                    penIsDown = false;
-            }
-            if (action.getType().equals(Type.PEN_DOWN)) {
-                if (penIsDown)
-                    return false;
-                else
-                    penIsDown = true;
-            }
-
-            if (!action.isValidValueProperty().get())
-                errorInValue = true;
-
-
-            ++index;
         }
 
-        // Si à la fin, on a encore des boucles ouvertes, c'est invalide !
-        if (loopDepth != 0) {
+        // S'il reste des repeats ouverts, le programme est incomplet
+        return loopDepth == 0;
+    }
+
+    /**
+     * Les déclarations sont autorisées uniquement tant qu'aucune autre action n'a été rencontrée.
+     */
+    private boolean isDeclarationPlacementValid(Action action, boolean declarationPhase) {
+        return action.getType() != Type.VAR_DECLARATION || declarationPhase;
+    }
+
+    /**
+     * Simule l'état du stylo pour repérer les PEN_UP / PEN_DOWN impossibles.
+     */
+    private boolean isPenSequenceValid(Action action, boolean penIsDown) {
+        if (action.getType() == Type.PEN_UP) {
+            return penIsDown;
+        }
+        if (action.getType() == Type.PEN_DOWN) {
+            return !penIsDown;
+        }
+        return true;
+    }
+
+    /**
+     * Met à jour l'état simulé du stylo après validation de l'action.
+     */
+    private boolean updatePenState(Action action, boolean penIsDown) {
+        if (action.getType() == Type.PEN_UP) {
+            return false;
+        }
+        if (action.getType() == Type.PEN_DOWN) {
+            return true;
+        }
+        return penIsDown;
+    }
+
+    /**
+     * Retrouve le END_REPEAT associé en tenant compte des repeats imbriqués.
+     */
+    private int findMatchingEndRepeat(int startIndex) {
+        int depth = 0;
+
+        for (int i = startIndex; i < choosenActions.size(); i++) {
+            Action action = choosenActions.get(i);
+
+            if (action.opensRepeatBlock()) {
+                depth++;
+            } else if (action.closesRepeatBlock()) {
+                depth--;
+                if (depth == 0) {
+                    return i;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    /**
+     * Renvoie le nom de la variable utilisée comme compteur du repeat.
+     * Si le repeat utilise un littéral, on renvoie null.
+     */
+    private String getLoopVariableName(Action action) {
+        if (action.valueProperty() == null) {
+            return null;
+        }
+
+        VariableOrLitteral value = action.valueProperty().get();
+        if (value == null) {
+            return null;
+        }
+
+        if (value.nameProperty() == null) {
+            return null;
+        }
+
+        return value.nameProperty().get();
+    }
+
+    /**
+     * Vérifie si la variable compteur d'un repeat est modifiée dans son bloc,
+     * soit par assignation, soit par incrémentation.
+     */
+    private boolean isLoopCounterModified(String varName, int startIndex, int endIndex) {
+        for (int i = startIndex + 1; i < endIndex; i++) {
+            Action action = choosenActions.get(i);
+
+            if (modifiesVariable(action, varName)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Une action modifie une variable si elle la cible explicitement
+     * via une assignation ou une incrémentation.
+     */
+    private boolean modifiesVariable(Action action, String varName) {
+        String targetName = action.getTargetVariableName();
+
+        if (targetName == null || !targetName.equals(varName)) {
             return false;
         }
 
-        return !errorInValue;
-
+        return action.getType() == Type.VAR_ASSIGNMENT
+                || action.getType() == Type.INCREMENT_VARIABLE;
     }
+
 
     public ReadOnlyBooleanProperty isValidProgramProperty() {
         return isValidProgram;

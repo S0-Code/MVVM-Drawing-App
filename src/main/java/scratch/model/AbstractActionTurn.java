@@ -15,6 +15,14 @@ public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
         setValue(new Literal(90));
     }
 
+    public int get_MIN_VALUE() {
+        return MIN_VALUE;
+    }
+
+    public int get_MAX_VALUE() {
+        return MAX_VALUE;
+    }
+
     @Override
     public BooleanBinding isValidValueProperty() {
         return Bindings.createBooleanBinding(() -> {
@@ -26,5 +34,7 @@ public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
     public ReadOnlyStringProperty validationMessageProperty(){
         return validationMessage;
     }
+
+
 
 }
