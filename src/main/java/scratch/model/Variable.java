@@ -42,8 +42,8 @@ public class Variable implements VariableOrLitteral {
     public VariableOrLitteral linkToMemory(Map<String, Variable> memory) {
         String varName = getName();
         if (varName != null && !varName.trim().isEmpty()) {
-            memory.putIfAbsent(varName, new Variable(varName, 0));
-            return memory.get(varName); // Renvoie l'instance officielle partagée !
+            Variable existing = memory.get(varName);
+            return existing != null ? existing : this;
         }
         return this;
     }

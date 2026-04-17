@@ -5,10 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Program {
     private IntegerProperty currentIndex = new SimpleIntegerProperty(-1);
@@ -47,9 +44,23 @@ public class Program {
         boolean penIsDown = true;
         boolean declarationPhase = true;
         int loopDepth = 0;
+        Set<String> declaredVariables = new HashSet<>();
 
         for (int index = 0; index < choosenActions.size(); index++) {
             Action action = choosenActions.get(index);
+            //Avant d'utiliser une variable on vérifie qu'elle a bien été déclarée
+            if (action.getType().equals(Type.VAR_DECLARATION)) {
+                String declaredName = action.getTargetVariableName();
+                if (declaredName != null && !declaredName.isBlank()) {
+                    declaredVariables.add(declaredName);
+                }
+            } else {
+                for (String varName : action.getUsedVariableNames()) {
+                    if (varName != null && !varName.isBlank() && !declaredVariables.contains(varName)) {
+                        return false;
+                    }
+                }
+            }
 
             // Les déclarations doivent rester regroupées en tête de programme
             if (!isDeclarationPlacementValid(action, declarationPhase)) {
