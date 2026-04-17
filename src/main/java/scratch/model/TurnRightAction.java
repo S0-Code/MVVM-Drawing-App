@@ -23,4 +23,16 @@ public class TurnRightAction extends AbstractActionTurn{
     public Action copy() {
         return new TurnRightAction(this);
     }
+
+    @Override
+    public String getRuntimeError(Sheet sheet) {
+        VariableOrLitteral valueObj = valueProperty().get();
+        if (valueObj != null) {
+            int angle = valueObj.resolve();
+            if (angle < get_MIN_VALUE()|| angle > get_MAX_VALUE()) {
+                return "Runtime Error";
+            }
+        }
+        return null;
+    }
 }

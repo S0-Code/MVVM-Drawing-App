@@ -184,14 +184,19 @@ public class SheetView extends VBox {
 
 
     private void configTurtleInfoBinding() {
-        // Met à jour le texte dynamiquement quand la tortue bouge ou tourne
-        turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() ->
-                        String.format("Tortue : x = %.1f, y = %.1f, direction = %.1f °",
-                                mainViewModel.getXPositionProperty().get() - 200, // Décalage X
-                                mainViewModel.getYPositionProperty().get() - 200 == 0 ?
-                                        mainViewModel.getYPositionProperty().get() - 200 :
-                                        -(mainViewModel.getYPositionProperty().get() - 200), // Décalage Y
-                                mainViewModel.penAngleProperty().get()),
+        turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() -> {
+                    double x = mainViewModel.getXPositionProperty().get() - 200;
+                    double yRaw = mainViewModel.getYPositionProperty().get() - 200;
+                    double y = (yRaw == 0) ? 0 : -yRaw;
+
+                    double angle = mainViewModel.penAngleProperty().get();
+                    double normalizedAngle = ((angle % 360) + 360) % 360;
+
+                    return String.format("Tortue : x = %.1f, y = %.1f, direction = %.1f °",
+                            x,
+                            y,
+                            normalizedAngle);
+                },
                 mainViewModel.penPositionProperty(),
                 mainViewModel.penAngleProperty()
         ));

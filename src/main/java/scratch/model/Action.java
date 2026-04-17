@@ -85,5 +85,10 @@ public interface Action {
 
     // Demande au Répéter s'il doit entrer dans la boucle (si valeur > 0)
     default boolean shouldEnterLoop() { return true; }
+
+// --- GESTION DES ERREURS RUNTIME ---
+    default String getRuntimeError(Sheet sheet) {
+        return null;
+    }
 }
 

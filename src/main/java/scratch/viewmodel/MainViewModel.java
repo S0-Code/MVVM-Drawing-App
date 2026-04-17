@@ -191,60 +191,27 @@ public class MainViewModel {
 
     public void execute() {
         if (executeOrNext.get().equals("Exécuter")) {
-            executeOrNext.setValue("Suivant");
-        } else {
-            int idx = choosenActions.currentIndexProperty().get();
-            Action currentAction = choosenActions.getchoosenActions().get(idx);
-
-            // On initialise un flag pour savoir si on doit bloquer l'action
-            boolean isRuntimeError = false;
-
-            // --- VÉRIFICATION RUNTIME ---
-            if (currentAction.getType() == Type.MOVE_FORWARD) {
-                VariableOrLitteral valueObj = currentAction.valueProperty().get();
-                if (valueObj != null) {
-                    int distance = valueObj.resolve();
-
-                    if (distance > 100) {
-                        isRuntimeError = true; // On lève le drapeau !
-                        hasRuntimeError.set(true); // Bloque le moteur
-
-                        // Force l'affichage du texte rouge dans ProgramView !
-                        errorText.unbind();
-                        errorText.set("Runtime Error");
-                        currentValueValid.unbind();
-                        currentValueValid.set(false);
-                    }
-                }
-            }
-            if (currentAction.getType() == Type.PEN_UP){
-                if (!sheet.penIsDownProperty().get()){
-                    isRuntimeError= true;
-                    errorText.unbind();
-                    errorText.set("Runtime Error");
-                    currentValueValid.unbind();
-                    currentValueValid.set(false);
-                }
-
-
-            }
-
-            if (currentAction.getType() == Type.PEN_DOWN){
-                if (sheet.penIsDownProperty().get()) {
-                    isRuntimeError = true;
-                    errorText.unbind();
-                    errorText.set("Runtime Error");
-                    currentValueValid.unbind();
-                    currentValueValid.set(false);
-                }
-
-            }
-
-            // On lance l'exécution de l'action UNIQUEMENT s'il n'y a pas d'erreur
-            if (!isRuntimeError) {
-                choosenActions.execute();
-            }
+            executeOrNext.set("Suivant");
+            return;
         }
+
+        int idx = choosenActions.currentIndexProperty().get();
+        Action currentAction = choosenActions.getchoosenActions().get(idx);
+
+        String runtimeError = currentAction.getRuntimeError(sheet);
+
+        if (runtimeError != null) {
+            hasRuntimeError.set(true);
+
+            errorText.unbind();
+            errorText.set(runtimeError);
+
+            currentValueValid.unbind();
+            currentValueValid.set(false);
+            return;
+        }
+
+        choosenActions.execute();
     }
 
     public ObservableList<Action> getCatalogActions() {

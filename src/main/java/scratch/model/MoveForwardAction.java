@@ -49,5 +49,17 @@ public class MoveForwardAction extends AbstractActionWithParameter{
         return validationMessage;
     }
 
+    @Override
+    public String getRuntimeError(Sheet sheet) {
+        VariableOrLitteral valueObj = valueProperty().get();
+        if (valueObj != null) {
+            int distance = valueObj.resolve();
+            if (distance > MAX_VALUE) {
+                return "Runtime Error";
+            }
+        }
+        return null;
+    }
+
 
 }
