@@ -28,7 +28,7 @@ public class SheetView extends VBox {
     private final Circle headPen = new Circle(PEN_HEAD_SIZE);
 
     private final Label sheetTitle = new Label("Scène");
-    private final Canvas canvas = new Canvas(500, 500);
+    private final Canvas canvas = new Canvas(400, 400);
     private final Pane overlay = new Pane();
     private final StackPane canvasContainer = new StackPane(canvas, overlay);
 
@@ -187,8 +187,10 @@ public class SheetView extends VBox {
         // Met à jour le texte dynamiquement quand la tortue bouge ou tourne
         turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() ->
                         String.format("Tortue : x = %.1f, y = %.1f, direction = %.1f °",
-                                mainViewModel.getXPositionProperty().get() - 250, // Décalage X
-                                mainViewModel.getYPositionProperty().get() - 250, // Décalage Y
+                                mainViewModel.getXPositionProperty().get() - 200, // Décalage X
+                                mainViewModel.getYPositionProperty().get() - 200 == 0 ?
+                                        mainViewModel.getYPositionProperty().get() - 200 :
+                                        -(mainViewModel.getYPositionProperty().get() - 200), // Décalage Y
                                 mainViewModel.penAngleProperty().get()),
                 mainViewModel.penPositionProperty(),
                 mainViewModel.penAngleProperty()

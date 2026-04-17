@@ -217,6 +217,28 @@ public class MainViewModel {
                     }
                 }
             }
+            if (currentAction.getType() == Type.PEN_UP){
+                if (!sheet.penIsDownProperty().get()){
+                    isRuntimeError= true;
+                    errorText.unbind();
+                    errorText.set("Runtime Error");
+                    currentValueValid.unbind();
+                    currentValueValid.set(false);
+                }
+
+
+            }
+
+            if (currentAction.getType() == Type.PEN_DOWN){
+                if (sheet.penIsDownProperty().get()) {
+                    isRuntimeError = true;
+                    errorText.unbind();
+                    errorText.set("Runtime Error");
+                    currentValueValid.unbind();
+                    currentValueValid.set(false);
+                }
+
+            }
 
             // On lance l'exécution de l'action UNIQUEMENT s'il n'y a pas d'erreur
             if (!isRuntimeError) {
@@ -295,6 +317,7 @@ public class MainViewModel {
 
         choosenActions.updateActionVariableName(index, varName);
     }
+
 
     public ObservableList<Variable> getMemoryVariables() {
         return choosenActions.getMemoryVariables();
