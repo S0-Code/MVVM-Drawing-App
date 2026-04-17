@@ -312,7 +312,6 @@ public class Program {
             action.linkToMemory(variables);
         }
 
-        memoryVariables.addAll(variables.values());
         currentIndex.set(0);
     }
 
@@ -322,6 +321,16 @@ public class Program {
 
             // On exécute l'action (Pour Repeat, ça reset juste son compteur)
             action.execute();
+
+            // On ajoute la variable à l'interface SI c'est une déclaration
+            if (action.getType() == Type.VAR_DECLARATION) {
+                Variable var = (Variable) action.valueProperty().get();
+
+                // On vérifie qu'elle n'est pas déjà dans la liste (sécurité)
+                if (!memoryVariables.contains(var)) {
+                    memoryVariables.add(var);
+                }
+            }
 
             // Par défaut, on passe à la ligne suivante
             int nextIndex = currentIndex.get() + 1;
