@@ -51,10 +51,19 @@ public class Program {
             //Avant d'utiliser une variable on vérifie qu'elle a bien été déclarée
             if (action.getType().equals(Type.VAR_DECLARATION)) {
                 String declaredName = action.getTargetVariableName();
-                if (declaredName != null && !declaredName.isBlank()) {
-                    declaredVariables.add(declaredName);
+                if (declaredName == null || declaredName.isBlank()) {
+                    return false;
                 }
-            } else {
+
+                declaredName = declaredName.trim();
+
+                // Interdit de déclarer plusieurs fois une variable du même nom
+                if (declaredVariables.contains(declaredName)) {
+                    return false;
+                }
+
+                declaredVariables.add(declaredName);
+            }else {
                 for (String varName : action.getUsedVariableNames()) {
                     if (varName != null && !varName.isBlank() && !declaredVariables.contains(varName)) {
                         return false;
