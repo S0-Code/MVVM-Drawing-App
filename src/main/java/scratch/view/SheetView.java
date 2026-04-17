@@ -185,8 +185,8 @@ public class SheetView extends VBox {
 
     private void configTurtleInfoBinding() {
         turtleInfoLabel.textProperty().bind(Bindings.createStringBinding(() -> {
-                    double x = mainViewModel.getXPositionProperty().get() - 200;
-                    double yRaw = mainViewModel.getYPositionProperty().get() - 200;
+                    double x = mainViewModel.getXPositionProperty().get() - canvas.getHeight()/2;;
+                    double yRaw = mainViewModel.getYPositionProperty().get() - canvas.getWidth()/2;;
                     double y = (yRaw == 0) ? 0 : -yRaw;
 
                     double angle = mainViewModel.penAngleProperty().get();
