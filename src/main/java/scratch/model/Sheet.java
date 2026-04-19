@@ -1,6 +1,6 @@
 package scratch.model;
 
-import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.FXCollections;
@@ -14,20 +14,18 @@ public class Sheet {
     public Sheet(Pen pen) {
         this.pen = pen;
         pen.positionProperty().addListener((obs, oldP, newP) -> {
-            System.out.println("la sheet a capté un changement de position du pen");
-            if (pen.getPenIsDown())
+            if (pen.penIsDownProperty().get())
                 addLine(new Line(oldP, newP));
         });
     }
 
-    public Point penPosition() {
-        return pen.getPosition();
-    }
 
     public ReadOnlyObjectProperty<Point> penPositionProperty(){
         return pen.positionProperty();
     }
-
+    public ReadOnlyBooleanProperty penIsDownProperty() {
+        return pen.penIsDownProperty();
+    }
     public ReadOnlyDoubleProperty penAngleProperty() {
         return pen.angleProperty();
     }
@@ -41,8 +39,9 @@ public class Sheet {
     }
 
     public void reset() {
-        pen.setPosition(new Point(250,250));
+        pen.setPosition(new Point(200,200));
         pen.setAngle(0);
+        pen.penDown();
         lines.clear();
     }
 

@@ -1,18 +1,23 @@
 package scratch.model;
 
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.ReadOnlyDoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+
 public class Point {
-    private double x, y;
+    private final DoubleProperty x = new SimpleDoubleProperty();
+    private final DoubleProperty y = new SimpleDoubleProperty();
 
     public Point(double x, double y) {
-        this.x = x;
-        this.y = y;
+        this.x.set(x);
+        this.y.set(y);
     }
 
-    public double getX() {
+    public ReadOnlyDoubleProperty getX() {
         return x;
     }
 
-    public double getY() {
+    public ReadOnlyDoubleProperty getY() {
         return y;
     }
 

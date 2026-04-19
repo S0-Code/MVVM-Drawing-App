@@ -3,28 +3,23 @@ package scratch.model;
 import javafx.beans.property.*;
 
 public class Pen {
-    private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(250, 250));
+    private final ObjectProperty<Point> position = new SimpleObjectProperty<>(new Point(200, 200));
     private final DoubleProperty angle = new SimpleDoubleProperty(0);
-    private Boolean penIsDown = true;
 
+    private final BooleanProperty penIsDown = new SimpleBooleanProperty(true);
 
     public Point getPosition() {
         return position.get();
     }
 
-    public double getX() { return getPosition().getX(); }
-    public double getY() { return getPosition().getY(); }
+    public ReadOnlyDoubleProperty getX() { return getPosition().getX(); }
+    public ReadOnlyDoubleProperty getY() { return getPosition().getY(); }
 
-    public Boolean getPenIsDown() {
-        return penIsDown;
-    }
+
+
 
     public void setPosition(Point position) {
         this.position.set(position);
-    }
-
-    public double getAngle() {
-        return angle.get();
     }
 
     public void setAngle(double angle) {
@@ -37,12 +32,9 @@ public class Pen {
         // Par rapport à la position actuelle de la tortue, on calcule alors les différences en X et en Y de la manière suivante :
         double diffX = distance * Math.cos(radians);
         double diffY = -distance * Math.sin(radians);
-        double newX = getX() + diffX;
-        double newY = getY() + diffY;
+        double newX = getX().get() + diffX;
+        double newY = getY().get() + diffY;
         setPosition(new Point(newX, newY));
-        System.out.println("move forward executed. new position : " + position.toString());
-
-
     }
 
     public void turnLeft(double angle) {
@@ -54,17 +46,13 @@ public class Pen {
     }
 
     public void penUp(){
-        if (!penIsDown){
-            throw new RuntimeException("Le stylo est déjà levé");
-        }
-        penIsDown = false;
+
+        penIsDown.set(false);
     }
 
     public void penDown(){
-        if (penIsDown){
-            throw new RuntimeException("Le stylo est déjà baissé");
-        }
-        penIsDown = true;
+
+        penIsDown.set(true);
     }
 
 
@@ -72,5 +60,8 @@ public class Pen {
         return angle;
     }
     public ObjectProperty<Point> positionProperty() { return position; }
+    public ReadOnlyBooleanProperty penIsDownProperty() {
+        return penIsDown;
+    }
 
 }

@@ -1,12 +1,8 @@
 package scratch.viewmodel;
 
-import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import scratch.model.*;
 
@@ -18,6 +14,10 @@ import java.util.stream.Stream;
 public class MainViewModel {
     private final IntegerProperty choosenIndex = new SimpleIntegerProperty(-1),
             catalogIndex = new SimpleIntegerProperty(-1);
+    private final StringProperty errorText = new SimpleStringProperty("");
+    private final BooleanProperty currentValueValid = new SimpleBooleanProperty(true);
+    private final BooleanProperty hasRuntimeError = new SimpleBooleanProperty(false);
+
 
     private final Program choosenActions;
     private final Sheet sheet;
@@ -44,6 +44,22 @@ public class MainViewModel {
                     executeOrNext.setValue("Suivant");
             }
         });
+        this.choosenIndex.addListener((obs, oldIndex, newIndex)->{
+            errorText.unbind();
+            currentValueValid.unbind();
+
+            int index = newIndex.intValue();
+
+            if (index < 0 || index >= choosenActions.getchoosenActions().size()) {
+                errorText.set("");
+                currentValueValid.set(true);
+            } else {
+                Action currentAction = choosenActions.getchoosenActions().get(newIndex.intValue());
+                errorText.bind(currentAction.validationMessageProperty());
+                currentValueValid.bind(currentAction.isValidValueProperty());
+            }
+
+        });
 
 
     }
@@ -69,7 +85,15 @@ public class MainViewModel {
     }
 
     public BooleanBinding canLoad() {
+        return Bindings.isEmpty(getChoosenActions()).not().and(choosenActions.isValidProgramProperty());
+    }
+
+    public BooleanBinding canClear() {
         return Bindings.isEmpty(getChoosenActions()).not();
+    }
+
+    public BooleanBinding canDuplicate(){
+        return choosenIndex.greaterThanOrEqualTo(0);
     }
 
     public ReadOnlyStringProperty loadOrReset() {
@@ -84,10 +108,14 @@ public class MainViewModel {
         return Bindings.createBooleanBinding(() -> {
                     int idx = choosenActions.currentIndexProperty().get();
                     int size = choosenActions.getchoosenActions().size();
-                    return idx >= 0 && idx < size;
+                    return idx >= 0 && idx < size
+                            && !choosenActions.changedWhileExecutingProperty().get()
+                            && !hasRuntimeError.get();
                 },
                 choosenActions.currentIndexProperty(),
-                choosenActions.getchoosenActions());
+                choosenActions.getchoosenActions(),
+                choosenActions.changedWhileExecutingProperty(),
+                hasRuntimeError);
     }
 
     private int getChoosenIndex() {
@@ -105,7 +133,9 @@ public class MainViewModel {
 
     public void addAction() {
         int idx = catalogIndex.get();
-        choosenActions.addAction(idx);
+        int insertPos = choosenIndex.get();
+        if (insertPos == -1) insertPos = choosenActions.getchoosenActions().size()-1;
+        choosenActions.addAction(idx, insertPos);
     }
 
     public void upAction() {
@@ -147,14 +177,42 @@ public class MainViewModel {
     }
 
     public void loadActionsOrReset(){
-        if (choosenActions.nbChoosenActions() > 0) {
-            this.sheet.reset();
-            choosenActions.loadActionsOrReset();
+
+        hasRuntimeError.set(false);
+
+        if (loadOrReset.get().equals("Réinitialiser") ){
+            choosenActions.resetCurrentindex();
+            executeOrNext.set("Exécuter");
+            sheet.reset();
+        }else {
+            choosenActions.loadActions();
+            sheet.reset();
         }
 
     }
 
-    public void execute(){
+    public void execute() {
+        if (executeOrNext.get().equals("Exécuter")) {
+            executeOrNext.set("Suivant");
+            return;
+        }
+
+        int idx = choosenActions.currentIndexProperty().get();
+        Action currentAction = choosenActions.getchoosenActions().get(idx);
+
+        String runtimeError = currentAction.getRuntimeError(sheet);
+
+        if (runtimeError != null) {
+            hasRuntimeError.set(true);
+
+            errorText.unbind();
+            errorText.set(runtimeError);
+
+            currentValueValid.unbind();
+            currentValueValid.set(false);
+            return;
+        }
+
         choosenActions.execute();
     }
 
@@ -173,6 +231,14 @@ public class MainViewModel {
    public ReadOnlyObjectProperty<Point> penPositionProperty() {
         return sheet.penPositionProperty();
    }
+
+    public ReadOnlyDoubleProperty getXPositionProperty() {
+        return sheet.penPositionProperty().get().getX();
+    }
+
+    public ReadOnlyDoubleProperty getYPositionProperty() {
+        return sheet.penPositionProperty().get().getY();
+    }
 
     public ReadOnlyDoubleProperty penAngleProperty() {
         return sheet.penAngleProperty();
@@ -202,5 +268,28 @@ public class MainViewModel {
         }
     }
 
+
+    public void updateValue(int index, VariableOrLitteral newValue) {
+        choosenActions.updateActionValue(index, newValue);
+    }
+
+
+    public ReadOnlyStringProperty errorTextProperty() {
+        return errorText;
+    }
+
+    public ReadOnlyBooleanProperty currentValueValidProperty() {
+        return currentValueValid;
+    }
+
+    public void updateVariableName(int index, String varName) {
+
+        choosenActions.updateActionVariableName(index, varName);
+    }
+
+
+    public ObservableList<Variable> getMemoryVariables() {
+        return choosenActions.getMemoryVariables();
+    }
 
 }

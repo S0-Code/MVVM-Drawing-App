@@ -1,21 +1,40 @@
 package scratch.model;
 
-public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
 
+public abstract  class AbstractActionTurn extends AbstractActionWithParameter{
+    private final int MIN_VALUE  = 1;
+    private final int MAX_VALUE = 180;
+    private final ReadOnlyStringWrapper validationMessage =
+            new ReadOnlyStringWrapper("La valeur doit être comprise entre " + MIN_VALUE + " et " + MAX_VALUE);
     public AbstractActionTurn(Pen pen) {
         super(pen);
-        setValue(90);
+        setValue(new Literal(90));
     }
 
-//    @Override
-//    public void setValue(int value) {
-//        //TODO :Il faut enregistrer l'erreur dans le modèle et signaler que le programme est invalide(
-//        //Donc ne pas vérifier ici dans le setter
-//        if (value >=1 && value <= 180 )
-//            super.setValue(value);
-//        else {
-//            throw new RuntimeException("La valeur doit être comprise entre 1 et 180.");
-//        }
-//
-//    }
+    public int get_MIN_VALUE() {
+        return MIN_VALUE;
+    }
+
+    public int get_MAX_VALUE() {
+        return MAX_VALUE;
+    }
+
+    @Override
+    public BooleanBinding isValidValueProperty() {
+        return Bindings.createBooleanBinding(() -> {
+            VariableOrLitteral expr = valueProperty().get();
+            return expr != null && expr.isValid(MIN_VALUE, MAX_VALUE);
+        }, valueProperty());
+    }
+    @Override
+    public ReadOnlyStringProperty validationMessageProperty(){
+        return validationMessage;
+    }
+
+
+
 }
