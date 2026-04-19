@@ -1,65 +1,181 @@
 @startuml
-'https://plantuml.com/class-diagram
-
 top to bottom direction
-
-class AbstractAction {
-  - type: Type
-  - name: String
-  - pen: Pen
-  + getType(): Type
-  + setName(String): void
-  + toString(): String
-  + execute(): void
-  + getPen(): Pen
-  + setType(Type): void
-  + getName(): String
-}
-
-class AbstractActionTurn {
-  - validationMessage: ReadOnlyStringWrapper
-  - MIN_VALUE: int
-  - MAX_VALUE: int
-  + isValidValueProperty(): BooleanBinding
-  + validate(): ReadOnlyStringProperty
-}
-
-class AbstractActionWithParameter {
-  - value: ObjectProperty<VariableOrLitteral>
-  + displayName(): String
-  + valueProperty(): ReadOnlyIntegerProperty
-  + execute(): void
-  + displayWithValue(): String
-  + toString(): String
-  + setValue(int): void
-}
-
-class AbstractActionWithoutParameter {
-  - validationMessage: ReadOnlyStringWrapper
-  + displayName(): String
-  + validate(): ReadOnlyStringProperty
-  + valueProperty(): ReadOnlyIntegerProperty
-  + displayWithValue(): String
-  + isValidValueProperty(): BooleanBinding
-}
+title Diagramme de classes du domaine - Scratch App
 
 interface Action {
   + execute(): void
-  + displayName(): String
   + copy(): Action
-  + isValidValueProperty(): BooleanBinding
-  + setValue(int): void
-  + validate(): ReadOnlyStringProperty
+  + displayName(): String
   + displayWithValue(): String
-  + valueProperty(): ReadOnlyIntegerProperty
+  + isValidValueProperty()
+  + valueProperty()
+  + setValue(value : VariableOrLitteral): void
+  + validationMessageProperty()
+  + getType(): Type
+  + getUsedVariableNames(): List<String>
+}
+
+abstract class AbstractAction {
+  - type: Type
+  - name: String
+  - pen: Pen
+  - matchingIndex : int
+  + getType(): Type
+  + setType(type : Type): void
+  + getName(): String
+  + setName(name : String): void
+  + getPen(): Pen
+  + getMatchingIndex() : int
+  + setMatchingIndex(index : int) : void
+  + toString(): String
+}
+
+abstract class AbstractActionWithParameter {
+  - value: ObjectProperty<VariableOrLitteral>
+  + setValue(value : VariableOrLitteral): void
+  + valueProperty()
+  + displayName(): String
+  + displayWithValue(): String
+  + toString(): String
+  + linkToMemory(memory) : void
+}
+
+abstract class AbstractActionWithoutParameter {
+  + displayName(): String
+  + displayWithValue(): String
+  + valueProperty()
+}
+
+abstract class AbstractActionTurn
+
+class MoveForwardAction {
+  + execute(): void
+  + copy(): Action
+}
+
+class TurnLeftAction {
+  + execute(): void
+  + copy(): Action
+}
+
+class TurnRightAction {
+  + execute(): void
+  + copy(): Action
+}
+
+class PenUpAction {
+  + execute(): void
+  + copy(): Action
+}
+
+class PenDownAction {
+  + execute(): void
+  + copy(): Action
+}
+
+class Repeat {
+  + execute(): void
+  + copy(): Action
+}
+
+class EndRepeat {
+  + execute(): void
+  + copy(): Action
+}
+
+class VarDeclaration {
+  + execute(): void
+  + copy(): Action
+}
+
+class VarAssignment {
+  - targetVariable : Variable
+  + execute(): void
+  + copy(): Action
+}
+
+class IncrementVariable {
+  - targetVariable : Variable
+  + execute(): void
+  + copy(): Action
+}
+
+interface VariableOrLitteral {
+  + resolve() : int
+  + copy() : VariableOrLitteral
+  + getReferencedVariableNames() : List<String>
+  + linkToMemory(memory) : void
+}
+
+class Variable {
+  - name : StringProperty
+  - value : IntegerProperty
+  + getName() : String
+  + setName(name : String) : void
+  + getValue() : int
+  + setValue(value : int) : void
+  + resolve() : int
+  + copy() : VariableOrLitteral
+}
+
+class Literal {
+  - value : IntegerProperty
+  + getValue() : int
+  + setValue(value : int) : void
+  + resolve() : int
+  + copy() : VariableOrLitteral
+}
+
+class Program {
+  - currentIndex: IntegerProperty
+  - isValidProgram
+  - isExecuting
+  - changedWhileExecuting
+  - choosenActions: ObservableList<Action>
+  - variables
+  - memoryVariables
+  + addAction(catalogIndex : int): void
+  + removeAction(index : int): void
+  + duplicateAction(index : int): void
+  + upAction(index : int): void
+  + downAction(index : int): void
+  + clearActions(): void
+  + execute(): void
+  + next(): void
+  + updateActionValue(index, value): void
+  + updateActionVariableName(index, name): void
+  + getChoosenActions()
+  + getMemoryVariables()
 }
 
 class Catalog {
   - pen: Pen
-  - actions: ObservableList<Action>
+  - actions
   + getPen(): Pen
-  + getAction(int): Action?
-  + getActions(): ObservableList<Action>
+  + getAction(index : int): Action
+  + getActions()
+}
+
+class Sheet {
+  - lines
+  - pen: Pen
+  + addLine(line : Line): void
+  + getLines()
+  + reset(): void
+}
+
+class Pen {
+  - position
+  - penIsDown : boolean
+  - angle
+  + moveForward(distance : int): void
+  + turnLeft(angle : double): void
+  + turnRight(angle : double): void
+  + penUp(): void
+  + penDown(): void
+  + getPosition(): Point
+  + getAngle(): double
+  + getPenIsDown(): boolean
 }
 
 class Line {
@@ -68,201 +184,68 @@ class Line {
   + getCoordinates(): double[]
 }
 
-class MoveForwardAction {
-  - MAX_VALUE: int
-  - validationMessage: ReadOnlyStringWrapper
-  - MIN_VALUE: int
-  + copy(): Action
-  + isValidValueProperty(): BooleanBinding
-  + execute(): void
-  + validate(): ReadOnlyStringProperty
-}
-
-class Pen {
-  - position: ObjectProperty<Point>
-  - penIsDown: Boolean
-  - angle: DoubleProperty
-  + turnLeft(double): void
-  + setAngle(double): void
-  + setPosition(Point): void
-  + positionProperty(): ObjectProperty<Point>
-  + penUp(): void
-  + penDown(): void
-  + moveForward(int): void
-  + getPenIsDown(): Boolean
-  + getAngle(): double
-  + angleProperty(): ReadOnlyDoubleProperty
-  + getX(): double
-  + getY(): double
-  + getPosition(): Point
-  + turnRight(double): void
-}
-
-class PenDownAction {
-  + execute(): void
-  + setValue(int): void
-  + copy(): Action
-}
-
-class PenUpAction {
-  + copy(): Action
-  + execute(): void
-  + setValue(int): void
-}
-
-Interface VariableOrLitteral {
-    + resolve()
-}
-
-
-class Variable {
-    -var_name : StringProperty
-    -value : IntegerProperty
-
-    +resolve()
-}
-class Litteral {
-    -value : IntegerProperty
-    +resolve()
-
-}
-
-class VarDeclaration {
-    + setVarName()
-    + execute()
-}
-
-class VarAssignment {
-    + VarAssignment(variable :Variable)
-    + setValue()
-    + execute()
-}
-
-class IncrementVariable {
-    + IncrementVariable(variable :Variable))
-    + increment() : void
-    + decrement() : void
-    + execute()
-}
-
-class Repeat {
-    - actions : List<Action>
-    + execute()
-}
-
-class EndRepeat {
-    +execute()
-}
-
 class Point {
   - x: double
   - y: double
+  + getX(): double
   + getY(): double
   + toString(): String
-  + getX(): double
-}
-
-class Program {
-  - var_memory : Map<String, int>
-  - currentIndex: IntegerProperty
-  - choosenActions: ObservableList<Action>
-  + upAction(int): void
-  - actionToString(Action): String
-  + clearActions(): void
-  + downAction(int): void
-  + getchoosenActions(): ObservableList<Action>
-  + resetCurrentindex(): void
-  + removeAction(int): void
-  + nbChoosenActions(): int
-  + currentIndexProperty(): ReadOnlyIntegerProperty
-  + toFileLines(): List<String>
-  + next(): void
-  + duplicateAction(int): void
-  + updateActionValue(int, int): void
-  + addAction(int): void
-  + execute(): void
-  + loadActionsOrReset(): void
-  + addActionFromString(String): void
-}
-
-class Sheet {
-  - lines: ObservableList<Line>
-  - pen: Pen
-  + addLine(Line): void
-  + penAngleProperty(): ReadOnlyDoubleProperty
-  + penPositionProperty(): ReadOnlyObjectProperty<Point>
-  + getLines(): ObservableList<Line>
-  + penPosition(): Point
-  + reset(): void
-}
-
-class TurnLeftAction {
-  + copy(): Action
-  + execute(): void
-}
-
-class TurnRightAction {
-  + execute(): void
-  + copy(): Action
 }
 
 enum Type {
-  PEN_UP
+  MOVE_FORWARD
   TURN_LEFT
   TURN_RIGHT
-  MOVE_FORWARD
+  PEN_UP
   PEN_DOWN
+  REPEAT
+  END_REPEAT
+  VAR_DECLARATION
+  VAR_ASSIGNMENT
+  INCREMENT_VARIABLE
 }
 
 ' =========================
 ' Héritage / implémentation
 ' =========================
-AbstractAction                  ..|> Action
-AbstractActionTurn              --|> AbstractActionWithParameter
-AbstractActionWithParameter     --|> AbstractAction
-AbstractActionWithoutParameter  --|> AbstractAction
-MoveForwardAction               --|> AbstractActionWithParameter
-PenDownAction                   --|> AbstractActionWithoutParameter
-PenUpAction                     --|> AbstractActionWithoutParameter
-TurnLeftAction                  --|> AbstractActionTurn
-TurnRightAction                 --|> AbstractActionTurn
-VarDeclaration                  --|> AbstractActionWithParameter
-VarAssignment                   --|> AbstractActionWithParameter
-Repeat                          --|> AbstractActionWithParameter
-EndRepeat                       --|> AbstractAction
-IncrementVariable               --|> AbstractAction
-Variable                        ..|> VariableOrLitteral
-Litteral                        ..|> VariableOrLitteral
+AbstractAction ..|> Action
+AbstractActionWithParameter --|> AbstractAction
+AbstractActionWithoutParameter --|> AbstractAction
+AbstractActionTurn --|> AbstractActionWithParameter
 
+MoveForwardAction --|> AbstractActionWithParameter
+TurnLeftAction --|> AbstractActionTurn
+TurnRightAction --|> AbstractActionTurn
+PenUpAction --|> AbstractActionWithoutParameter
+PenDownAction --|> AbstractActionWithoutParameter
+Repeat --|> AbstractActionWithParameter
+EndRepeat --|> AbstractActionWithoutParameter
+VarDeclaration --|> AbstractActionWithParameter
+VarAssignment --|> AbstractActionWithParameter
+IncrementVariable --|> AbstractActionWithParameter
+
+Variable ..|> VariableOrLitteral
+Literal ..|> VariableOrLitteral
 
 ' =========================
-' Associations métier ajoutées
+' Associations métier
 ' =========================
-
-' Les actions utilisent Pen comme receiver
-AbstractAction --> Pen : receiver
-
-' Les collections d’actions
-Catalog o-- "0..*" Action : contains
-Program o-- "0..*" Action : contains
-
-' Feuille et lignes
-Sheet *-- "0..*" Line : contains
-
-' Une ligne est définie par 2 points
-Line *-- "2" Point : contains
-
-' Sheet possède un Pen
-Sheet *-- Pen : compose
-
-' Catalog référence aussi un Pen
-Catalog --> Pen : uses
-
-' AbstractAction utilise Type
+AbstractAction --> Pen : utilise
 AbstractAction --> Type
 
-' Pen utilise Point pour sa position
-Pen --> Point : position
+AbstractActionWithParameter --> VariableOrLitteral : value
+VarAssignment --> Variable : cible
+IncrementVariable --> Variable : cible
 
+Catalog o-- "0..*" Action : contient
+Program o-- "0..*" Action : contient
+Program o-- "0..*" Variable : mémoire
+
+Sheet *-- "0..*" Line : contient
+Sheet *-- Pen : possède
+
+Line *-- "2" Point : défini par
+Pen --> Point : position
+Catalog --> Pen : utilise
 
 @enduml

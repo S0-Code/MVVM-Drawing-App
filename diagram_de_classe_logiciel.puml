@@ -1,58 +1,121 @@
 @startuml
-title Architecture MVVM - Scratch App
+title Architecture MVVM - Scratch App (mise à jour)
 
 package model {
 
 interface Action {
     +execute()
+    +copy()
+    +valueProperty()
+    +setValue(value : VariableOrLitteral)
+    +getType() : Type
+}
+
+interface VariableOrLitteral {
+    +resolve() : int
+    +copy()
+    +getReferencedVariableNames()
 }
 
 abstract class AbstractAction {
-    -pen
-    +execute()
+    -pen : Pen
+    -type : Type
+    -matchingIndex : int
 }
 
 abstract class AbstractActionWithParameter {
-    -value : int
-    +setValue(value : int)
+    -value : VariableOrLitteral
 }
 
 abstract class AbstractActionWithoutParameter
-
-abstract class AbstractActionTurn {
-    -angle : int
-}
+abstract class AbstractActionTurn
 
 class MoveForwardAction
 class TurnLeftAction
 class TurnRightAction
 class PenUpAction
 class PenDownAction
+class Repeat
+class EndRepeat
+class VarDeclaration
+class VarAssignment {
+    -targetVariable : Variable
+}
+class IncrementVariable {
+    -targetVariable : Variable
+}
 
-' héritage principal
-Action <|-- AbstractAction
+class Program {
+    -choosenActions
+    -variables
+    +execute()
+    +next()
+}
+
+class Catalog {
+    -actions
+}
+
+class Sheet {
+    -lines
+}
+
+class Pen
+class Variable
+class Literal
+class Line
+class Point
+
+enum Type
+
+' héritage
+Action <|.. AbstractAction
 AbstractAction <|-- AbstractActionWithParameter
 AbstractAction <|-- AbstractActionWithoutParameter
 AbstractActionWithParameter <|-- AbstractActionTurn
 
-' actions concrètes
 AbstractActionWithParameter <|-- MoveForwardAction
 AbstractActionTurn <|-- TurnLeftAction
 AbstractActionTurn <|-- TurnRightAction
 AbstractActionWithoutParameter <|-- PenUpAction
 AbstractActionWithoutParameter <|-- PenDownAction
+AbstractActionWithParameter <|-- Repeat
+AbstractActionWithoutParameter <|-- EndRepeat
+AbstractActionWithParameter <|-- VarDeclaration
+AbstractActionWithParameter <|-- VarAssignment
+AbstractActionWithParameter <|-- IncrementVariable
 
+VariableOrLitteral <|.. Variable
+VariableOrLitteral <|.. Literal
+
+' relations
+AbstractAction --> Pen
+AbstractAction --> Type
+AbstractActionWithParameter --> VariableOrLitteral
+
+VarAssignment --> Variable
+IncrementVariable --> Variable
+VarDeclaration --> Variable
+
+Program --> Action
+Program --> Variable
+
+Catalog --> Action
+Sheet --> Line
+
+Pen --> Point
+Line --> Point
 }
 
 package viewmodel {
 
 class MainViewModel {
-    -choosenActions
-    -choosenIndex
-    -errorText
+    -program : Program
+    -sheet : Sheet
+    -catalog : Catalog
     +addAction()
     +removeAction()
-    +validate()
+    +execute()
 }
 
 }
@@ -63,18 +126,17 @@ class MainView
 class ProgramView
 class CatalogView
 class SheetView
-class ActionCell
 
 }
 
-' Relations MVVM
-
+' MVVM
 MainView --> MainViewModel
 ProgramView --> MainViewModel
 CatalogView --> MainViewModel
 SheetView --> MainViewModel
-ActionCell --> MainViewModel
 
-MainViewModel --> Action
+MainViewModel --> Program
+MainViewModel --> Sheet
+MainViewModel --> Catalog
 
 @enduml
