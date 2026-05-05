@@ -23,6 +23,7 @@ public class MainViewModel {
     private final Sheet sheet;
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
+    private final StringProperty advancedOrBasic = new SimpleStringProperty("Advanced mode");
 
 
     public MainViewModel(Program choosenActions, Sheet sheet) {
@@ -268,9 +269,17 @@ public class MainViewModel {
         }
     }
 
+    public void advancedMode(){
+
+    }
+
 
     public void updateValue(int index, VariableOrLitteral newValue) {
         choosenActions.updateActionValue(index, newValue);
+    }
+
+    public void updateSecondaryValue(int index, VariableOrLitteral value) {
+        choosenActions.updateActionSecondaryValue(index, value);
     }
 
 

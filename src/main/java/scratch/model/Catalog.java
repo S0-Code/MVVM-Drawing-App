@@ -16,8 +16,8 @@ public class Catalog {
              new Repeat(pen),
              new EndRepeat(pen),
              new PenUpAction(pen),
-             new PenDownAction(pen)
-
+             new PenDownAction(pen),
+             new DrawPolygon(pen)
      );
 
     public static Pen getPen() {

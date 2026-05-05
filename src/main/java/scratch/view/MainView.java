@@ -15,6 +15,8 @@ public class MainView extends BorderPane {
     private final Menu fileMenu = new Menu("File");
     private final MenuItem saveItem = new MenuItem("Save");
     private final MenuItem openItem = new MenuItem("Open");
+    private final MenuItem advancedItem = new MenuItem("Advanced mode");
+    private final MenuItem exitItem = new MenuItem("Exit");
     private final FileChooser fileChooser = new FileChooser();
 
     public MainView(MainViewModel mainViewModel) {
@@ -33,7 +35,7 @@ public class MainView extends BorderPane {
 
     private void configTop() {
         menuBar.getMenus().add(fileMenu);
-        fileMenu.getItems().addAll(openItem, saveItem);
+        fileMenu.getItems().addAll(openItem, saveItem, advancedItem, exitItem);
         fileChooser.setTitle("Scratch Program");
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Scratch Files", "*.scr")
@@ -52,6 +54,9 @@ public class MainView extends BorderPane {
             if (file != null) {
                 mainViewModel.saveProgram(file);
             }
+        });
+        advancedItem.setOnAction(e -> {
+
         });
     }
 

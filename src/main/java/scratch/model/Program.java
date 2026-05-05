@@ -23,6 +23,7 @@ public class Program {
         return memoryVariables;
     }
 
+    private int numberOfPolygones = 0;
 
     public Program() {
         choosenActions.addListener((ListChangeListener<Action>) change -> {
@@ -108,6 +109,12 @@ public class Program {
                 // Un END_REPEAT sans ouverture correspondante rend la structure invalide
                 loopDepth--;
                 if (loopDepth < 0) {
+                    return false;
+                }
+            }
+
+            if (action.getType() == Type.DRAW_POLYGON){
+                if (numberOfPolygones>3){
                     return false;
                 }
             }
@@ -243,6 +250,10 @@ public class Program {
         if (action != null) {
             Action copy = action.copy();
 
+            if (action.getType() == Type.DRAW_POLYGON){
+                numberOfPolygones ++;
+            }
+
             // On utilise l'index envoyé par le ViewModel (la sélection UI)
             int insertPos = insertionIndex + 1;
 
@@ -275,6 +286,10 @@ public class Program {
 
     public void removeAction(int index) {
         if (index >= 0 && index < choosenActions.size()) {
+            Action action = choosenActions.getLast();
+            if (action.getType() == Type.DRAW_POLYGON){
+                numberOfPolygones --;
+            }
             choosenActions.remove(index);
         }
     }
@@ -465,6 +480,16 @@ public class Program {
         }
     }
 
+    public void updateActionSecondaryValue(int index, VariableOrLitteral newVal) {
+        Action action = choosenActions.get(index);
+        action.setSecondaryValue(newVal);
+
+        isValidProgram.set(validateProgram());
+
+        if (isExecuting.get()) {
+            changedWhileExecuting.set(true);
+        }
+    }
 
     public ReadOnlyBooleanProperty changedWhileExecutingProperty() {
         return changedWhileExecuting;
