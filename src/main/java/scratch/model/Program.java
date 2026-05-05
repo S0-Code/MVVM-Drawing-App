@@ -371,54 +371,7 @@ public class Program {
         return currentIndex;
     }
 
-//    public void addActionFromString(String line) {
-//        String[] parts = line.trim().split(";");
-//        Type type = Type.valueOf(parts[0]);
-//        VariableOrLitteral value = null;
-//
-//        if (parts.length > 1) {
-//            String raw = parts[1].trim();
-//
-//            if (raw.matches("-?\\d+")) {
-//                value = new Literal(Integer.parseInt(raw));
-//            } else {
-//                value = new Variable(raw);
-//            }
-//        }
-//
-//        switch (type) {
-//            case MOVE_FORWARD ->  {
-//                MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
-//                MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case TURN_LEFT ->  {
-//                TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
-//                TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case TURN_RIGHT ->  {
-//                TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
-//                TurnRightAction copy = new TurnRightAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case PEN_UP -> {
-//                PenUpAction actionFromCatalog = (PenUpAction) Catalog.getAction(3);
-//                PenUpAction copy = new PenUpAction(actionFromCatalog);
-//                choosenActions.add(copy);
-//            }
-//            case PEN_DOWN -> {
-//                PenDownAction actionFromCatalog = (PenDownAction) Catalog.getAction(4);
-//                PenDownAction copy = new PenDownAction(actionFromCatalog);
-//                choosenActions.add(copy);
-//            }
-//
-//        }
-//
-//    }
+
 
     public void addActionFromString(String line) {
         String[] parts = line.trim().split(";");
@@ -470,14 +423,6 @@ public class Program {
         return lines;
     }
 
-//    private String actionToString(Action action) {
-//        if (action.getType().equals(Type.PEN_UP) || action.getType().equals(Type.PEN_DOWN)) {
-//            return action.getType() + ";0";
-//        } else {
-//            VariableOrLitteral value = action.valueProperty().get();
-//            return action.getType() + ";" + (value != null ? value.getName() : "");
-//        }
-//    }
 
     private String actionToString(Action action) {
         Type type = action.getType();
