@@ -401,10 +401,16 @@ public class Program {
             Action copy = catalogAction.copy();
 
             if (parts.length == 3) {
-                // Ex: VAR_ASSIGNMENT;nb;45
-                // Si l'action n'a pas de cible, la méthode est ignorée !
-                copy.setTargetVariableName(parts[1].trim());
-                copy.setValue(parseValue(parts[2].trim()));
+                if (type == Type.DRAW_POLYGON){
+                    copy.setValue(parseValue(parts[1].trim()));
+                    copy.setSecondaryValue(parseValue(parts[2].trim()));
+                }else {
+                    // Ex: VAR_ASSIGNMENT;nb;45
+                    // Si l'action n'a pas de cible, la méthode est ignorée !
+                    copy.setTargetVariableName(parts[1].trim());
+                    copy.setValue(parseValue(parts[2].trim()));
+                }
+
             } else if (parts.length == 2) {
                 if (type == Type.VAR_DECLARATION) {
                     // On charge le nom dans la Cible !
@@ -454,6 +460,10 @@ public class Program {
         // 3. VarDeclaration utilise sa Cible (Target) !
         else if (type == Type.VAR_DECLARATION) {
             return type.name() + ";" + action.getTargetVariableName();
+        } else if (type == Type.DRAW_POLYGON) {
+            VariableOrLitteral value = action.valueProperty().get();
+            VariableOrLitteral secondValue = action.secondaryValueProperty().get();
+            return type.name() + ";" + value +";" + secondValue;
         }
         // 4. Actions à UN paramètre (Avancer, Tourner, Repeat)
         else {
