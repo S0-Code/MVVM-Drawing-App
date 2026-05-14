@@ -143,6 +143,15 @@ public class ProgramView extends VBox {
                 );
                 break;
 
+            case DRAW_POLYGON:
+                detailContent.getChildren().addAll(
+                        new Label("Affiche un plygone de cote "),
+                        createValueFieldWithButtons(selectedAction, index),
+                        new Label("nombre de cote"),
+                        createSecondaryValueFieldWithButtons(selectedAction, index)
+                );
+                break;
+
             case MOVE_FORWARD:
             case TURN_LEFT:
             case TURN_RIGHT:
@@ -234,6 +243,68 @@ public class ProgramView extends VBox {
 
     private HBox createValueFieldWithButtons(Action action, int index) {
         TextField valueField = createValueField(action, index);
+        Button btnPlus = new Button("+");
+        Button btnMinus = new Button("-");
+
+        // Magie UI : Les boutons n'apparaissent que si le texte est un chiffre
+        BooleanBinding isLiteral = Bindings.createBooleanBinding(
+                () -> valueField.getText().trim().matches("-?\\d+"),
+                valueField.textProperty()
+        );
+
+        btnPlus.visibleProperty().bind(isLiteral);
+        btnPlus.managedProperty().bind(isLiteral);
+        btnMinus.visibleProperty().bind(isLiteral);
+        btnMinus.managedProperty().bind(isLiteral);
+
+        // Logique des boutons
+        btnPlus.setOnAction(e -> {
+            try {
+                int val = Integer.parseInt(valueField.getText().trim());
+                valueField.setText(String.valueOf(val + 1));
+            } catch(NumberFormatException ignored) {}
+        });
+        btnMinus.setOnAction(e -> {
+            try {
+                int val = Integer.parseInt(valueField.getText().trim());
+                valueField.setText(String.valueOf(val - 1));
+            } catch(NumberFormatException ignored) {}
+        });
+
+        HBox box = new HBox(5, valueField, btnPlus, btnMinus);
+        box.setAlignment(Pos.CENTER_LEFT);
+        return box;
+    }
+
+    private TextField createSecondaryValueField(Action action, int index) {
+        TextField secondValueField = new TextField();
+        secondValueField.setPrefWidth(60);
+
+        // On lit la DEUXIÈME valeur
+        if (action.secondaryValueProperty() != null && action.secondaryValueProperty().get() != null) {
+            secondValueField.setText(action.secondaryValueProperty().get().toString());
+        }
+
+        secondValueField.textProperty().addListener((obs, old, newVal) -> {
+            String text = newVal.trim();
+            VariableOrLitteral value = null;
+
+            if (!text.isEmpty()) {
+                if (text.matches("-?\\d+")) {
+                    value = new Literal(Integer.parseInt(text));
+                } else {
+                    value = new Variable(text);
+                }
+            }
+            mainViewModel.updateSecondaryValue(index, value);
+            choosenActions.refresh();
+        });
+
+        return secondValueField;
+    }
+
+    private HBox createSecondaryValueFieldWithButtons(Action action, int index) {
+        TextField valueField = createSecondaryValueField(action, index);
         Button btnPlus = new Button("+");
         Button btnMinus = new Button("-");
 

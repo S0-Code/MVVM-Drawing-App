@@ -23,6 +23,7 @@ public class Program {
         return memoryVariables;
     }
 
+    private int numberOfPolygones = 0;
 
     public Program() {
         choosenActions.addListener((ListChangeListener<Action>) change -> {
@@ -108,6 +109,12 @@ public class Program {
                 // Un END_REPEAT sans ouverture correspondante rend la structure invalide
                 loopDepth--;
                 if (loopDepth < 0) {
+                    return false;
+                }
+            }
+
+            if (action.getType() == Type.DRAW_POLYGON){
+                if (numberOfPolygones>3){
                     return false;
                 }
             }
@@ -243,6 +250,10 @@ public class Program {
         if (action != null) {
             Action copy = action.copy();
 
+            if (action.getType() == Type.DRAW_POLYGON){
+                numberOfPolygones ++;
+            }
+
             // On utilise l'index envoyé par le ViewModel (la sélection UI)
             int insertPos = insertionIndex + 1;
 
@@ -275,6 +286,10 @@ public class Program {
 
     public void removeAction(int index) {
         if (index >= 0 && index < choosenActions.size()) {
+            Action action = choosenActions.getLast();
+            if (action.getType() == Type.DRAW_POLYGON){
+                numberOfPolygones --;
+            }
             choosenActions.remove(index);
         }
     }
@@ -371,54 +386,7 @@ public class Program {
         return currentIndex;
     }
 
-//    public void addActionFromString(String line) {
-//        String[] parts = line.trim().split(";");
-//        Type type = Type.valueOf(parts[0]);
-//        VariableOrLitteral value = null;
-//
-//        if (parts.length > 1) {
-//            String raw = parts[1].trim();
-//
-//            if (raw.matches("-?\\d+")) {
-//                value = new Literal(Integer.parseInt(raw));
-//            } else {
-//                value = new Variable(raw);
-//            }
-//        }
-//
-//        switch (type) {
-//            case MOVE_FORWARD ->  {
-//                MoveForwardAction actionFromCatalog = (MoveForwardAction) Catalog.getAction(0);
-//                MoveForwardAction copy = new MoveForwardAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case TURN_LEFT ->  {
-//                TurnLeftAction actionFromCatalog = (TurnLeftAction) Catalog.getAction(1);
-//                TurnLeftAction copy = new TurnLeftAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case TURN_RIGHT ->  {
-//                TurnRightAction actionFromCatalog = (TurnRightAction) Catalog.getAction(2);
-//                TurnRightAction copy = new TurnRightAction(actionFromCatalog);
-//                copy.setValue(value);
-//                choosenActions.add(copy);
-//            }
-//            case PEN_UP -> {
-//                PenUpAction actionFromCatalog = (PenUpAction) Catalog.getAction(3);
-//                PenUpAction copy = new PenUpAction(actionFromCatalog);
-//                choosenActions.add(copy);
-//            }
-//            case PEN_DOWN -> {
-//                PenDownAction actionFromCatalog = (PenDownAction) Catalog.getAction(4);
-//                PenDownAction copy = new PenDownAction(actionFromCatalog);
-//                choosenActions.add(copy);
-//            }
-//
-//        }
-//
-//    }
+
 
     public void addActionFromString(String line) {
         String[] parts = line.trim().split(";");
@@ -433,10 +401,16 @@ public class Program {
             Action copy = catalogAction.copy();
 
             if (parts.length == 3) {
-                // Ex: VAR_ASSIGNMENT;nb;45
-                // Si l'action n'a pas de cible, la méthode est ignorée !
-                copy.setTargetVariableName(parts[1].trim());
-                copy.setValue(parseValue(parts[2].trim()));
+                if (type == Type.DRAW_POLYGON){
+                    copy.setValue(parseValue(parts[1].trim()));
+                    copy.setSecondaryValue(parseValue(parts[2].trim()));
+                }else {
+                    // Ex: VAR_ASSIGNMENT;nb;45
+                    // Si l'action n'a pas de cible, la méthode est ignorée !
+                    copy.setTargetVariableName(parts[1].trim());
+                    copy.setValue(parseValue(parts[2].trim()));
+                }
+
             } else if (parts.length == 2) {
                 if (type == Type.VAR_DECLARATION) {
                     // On charge le nom dans la Cible !
@@ -470,14 +444,6 @@ public class Program {
         return lines;
     }
 
-//    private String actionToString(Action action) {
-//        if (action.getType().equals(Type.PEN_UP) || action.getType().equals(Type.PEN_DOWN)) {
-//            return action.getType() + ";0";
-//        } else {
-//            VariableOrLitteral value = action.valueProperty().get();
-//            return action.getType() + ";" + (value != null ? value.getName() : "");
-//        }
-//    }
 
     private String actionToString(Action action) {
         Type type = action.getType();
@@ -494,6 +460,10 @@ public class Program {
         // 3. VarDeclaration utilise sa Cible (Target) !
         else if (type == Type.VAR_DECLARATION) {
             return type.name() + ";" + action.getTargetVariableName();
+        } else if (type == Type.DRAW_POLYGON) {
+            VariableOrLitteral value = action.valueProperty().get();
+            VariableOrLitteral secondValue = action.secondaryValueProperty().get();
+            return type.name() + ";" + value +";" + secondValue;
         }
         // 4. Actions à UN paramètre (Avancer, Tourner, Repeat)
         else {
@@ -520,6 +490,16 @@ public class Program {
         }
     }
 
+    public void updateActionSecondaryValue(int index, VariableOrLitteral newVal) {
+        Action action = choosenActions.get(index);
+        action.setSecondaryValue(newVal);
+
+        isValidProgram.set(validateProgram());
+
+        if (isExecuting.get()) {
+            changedWhileExecuting.set(true);
+        }
+    }
 
     public ReadOnlyBooleanProperty changedWhileExecutingProperty() {
         return changedWhileExecuting;

@@ -10,5 +10,6 @@ public enum Type {
     VAR_ASSIGNMENT,
     INCREMENT_VARIABLE,
     REPEAT,
-    END_REPEAT
+    END_REPEAT,
+    DRAW_POLYGON
 }

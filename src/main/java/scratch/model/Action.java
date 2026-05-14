@@ -23,6 +23,13 @@ public interface Action {
 
     void setValue(VariableOrLitteral value);
 
+    // --- GESTION D'UN DEUXIÈME PARAMÈTRE
+    default ObjectProperty<VariableOrLitteral> secondaryValueProperty() {
+        return null;
+    }
+
+    default void setSecondaryValue(VariableOrLitteral value) {}
+
     // Par défaut, une action ne fait rien si on essaie de lui définir une cible.
     // Seules les actions concernées (VarAssignment, IncrementVariable) redéfiniront cette méthode.
     default void setTargetVariable(Variable variable) {}
