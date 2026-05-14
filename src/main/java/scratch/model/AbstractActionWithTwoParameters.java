@@ -4,6 +4,8 @@ import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 
 import java.util.ArrayList;
@@ -12,11 +14,39 @@ import java.util.Map;
 
 public abstract class AbstractActionWithTwoParameters extends AbstractActionWithParameter {
 
-    // La fameuse deuxième boîte pour stocker la hauteur, le Y, ou le nombre de côtés !
     private final ObjectProperty<VariableOrLitteral> secondaryValue = new SimpleObjectProperty<>();
 
-    public AbstractActionWithTwoParameters(Pen pen) {
+    // --- VARIABLES PRIVÉES IMPOSÉES ---
+    private final String name1;
+    private final int min1;
+    private final int max1;
+
+    private final String name2;
+    private final int min2;
+    private final int max2;
+
+    private final ReadOnlyStringWrapper validationMessage;
+
+    // Le constructeur demande maintenant le NOM des paramètres
+    public AbstractActionWithTwoParameters(Pen pen, String name1, int min1, int max1, String name2, int min2, int max2) {
         super(pen);
+        this.name1 = name1;
+        this.min1 = min1;
+        this.max1 = max1;
+
+        this.name2 = name2;
+        this.min2 = min2;
+        this.max2 = max2;
+
+        // Le message d'erreur de la zone de détails est hyper précis :
+        this.validationMessage = new ReadOnlyStringWrapper(
+                name1 + " [" + min1 + "-" + max1 + "] et " + name2 + " [" + min2 + "-" + max2 + "]"
+        );
+    }
+
+    @Override
+    public String displayWithValue() {
+        return getName() + ": " + valueProperty().get() + ", " + secondaryValueProperty().get();
     }
 
     @Override
@@ -29,11 +59,6 @@ public abstract class AbstractActionWithTwoParameters extends AbstractActionWith
         this.secondaryValue.set(value);
     }
 
-    // --- ON FORCE LES CLASSES FILLES À DÉFINIR LES LIMITES ---
-    protected abstract int getMin1();
-    protected abstract int getMax1();
-    protected abstract int getMin2();
-    protected abstract int getMax2();
     // --- LA VALIDATION EST ÉCRITE UNE SEULE FOIS ICI ---
     @Override
     public BooleanBinding isValidValueProperty() {
@@ -43,12 +68,9 @@ public abstract class AbstractActionWithTwoParameters extends AbstractActionWith
             if (val1 == null || val2 == null) {
                 return false;
             }
-            // On utilise les getters abstraits pour valider !
-            return val1.isValid(getMin1(), getMax1()) && val2.isValid(getMin2(), getMax2());
+            return val1.isValid(min1, max1) && val2.isValid(min2, max2);
         }, valueProperty(), secondaryValueProperty());
     }
-
-
 
     @Override
     public Observable[] getObservables() {
@@ -80,5 +102,30 @@ public abstract class AbstractActionWithTwoParameters extends AbstractActionWith
         if (val2 != null) {
             secondaryValueProperty().set(val2.linkToMemory(memory));
         }
+    }
+
+    @Override
+    public ReadOnlyStringProperty validationMessageProperty() {
+        return validationMessage;
+    }
+
+    @Override
+    public String getRuntimeError(Sheet sheet) {
+        VariableOrLitteral valueObj = valueProperty().get();
+        VariableOrLitteral secondValueObj = secondaryValueProperty().get();
+        if (valueObj != null && secondValueObj != null) {
+            int val1 = valueObj.resolve();
+            int val2 = secondValueObj.resolve();
+
+            // On vérifie le premier paramètre
+            if (val1 > max1 || val1 < min1) {
+                return "Erreur exécution : " + name1 + " (" + val1 + ") est hors limites.";
+            }
+            // On vérifie le deuxième paramètre
+            if (val2 > max2 || val2 < min2) {
+                return "Erreur exécution : " + name2 + " (" + val2 + ") est hors limites.";
+            }
+        }
+        return null;
     }
 }

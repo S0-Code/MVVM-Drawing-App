@@ -1,22 +1,13 @@
 package scratch.model;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.ReadOnlyStringProperty;
-import javafx.beans.property.ReadOnlyStringWrapper;
-
 import java.util.ArrayList;
 import java.util.List;
 
-public class DrawPolygon extends AbstractActionWithTwoParameters{
-
-    private final int MIN_VALUE = 3;
-    private final int MAX_VALUE = 200;
-    private final ReadOnlyStringWrapper validationMessage =
-            new ReadOnlyStringWrapper("La valeur doit être comprise entre " + MIN_VALUE + " et " + MAX_VALUE);
+public class DrawPolygon extends AbstractActionWithTwoParameters {
 
     public DrawPolygon(Pen pen) {
-        super(pen);
+        // On passe les NOMS et les limites !
+        super(pen, "Taille du côté", 3, 200, "Nb de côtés", 3, 200);
 
         setName("Polygone ");
         setValue(new Literal(20));
@@ -30,30 +21,7 @@ public class DrawPolygon extends AbstractActionWithTwoParameters{
         setSecondaryValue(drawPolygonOriginal.secondaryValueProperty().get());
     }
 
-    @Override
-    public String displayWithValue() {
-        return getName() + ": " + valueProperty().get() + ", " + secondaryValueProperty().get();
-    }
 
-    @Override
-    protected int getMin1() {
-        return MIN_VALUE;
-    }
-
-    @Override
-    protected int getMax1() {
-        return MAX_VALUE;
-    }
-
-    @Override
-    protected int getMin2() {
-        return MIN_VALUE;
-    }
-
-    @Override
-    protected int getMax2() {
-        return MAX_VALUE;
-    }
 
     private static List<double[]> getPolygonLines(double x, double y, double angle, int size, int num) {
         List<double[]> lines = new ArrayList<>();
@@ -119,24 +87,5 @@ public class DrawPolygon extends AbstractActionWithTwoParameters{
     @Override
     public Action copy() {
         return new DrawPolygon(this);
-    }
-
-    @Override
-    public ReadOnlyStringProperty validationMessageProperty(){
-        return validationMessage;
-    }
-
-    @Override
-    public String getRuntimeError(Sheet sheet) {
-        VariableOrLitteral valueObj = valueProperty().get();
-        VariableOrLitteral secondValueObj = secondaryValueProperty().get();
-        if (valueObj != null && secondValueObj != null) {
-            int cote = valueObj.resolve();
-            int longueur = secondValueObj.resolve();
-            if (cote > MAX_VALUE || cote< MIN_VALUE || longueur > MAX_VALUE || longueur< MIN_VALUE) {
-                return "Runtime Error";
-            }
-        }
-        return null;
     }
 }

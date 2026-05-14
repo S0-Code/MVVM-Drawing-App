@@ -9,20 +9,23 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import scratch.model.*;
 import scratch.viewmodel.MainViewModel;
+import javafx.scene.control.CheckBox;
 
 public class CatalogView extends VBox {
     private final ListView<Action> catalog = new ListView<>();
     private final Label catalogTitle = new Label("Palette d'actions");
     private final Button addButton = new Button("Ajouter au programme");
+    private final CheckBox advancedModeCheck = new CheckBox("Mode avancé (Rectangle)");
+
     private final MainViewModel mainViewModel;
 
     public CatalogView(MainViewModel mainViewModel) {
         super(10);
         this.mainViewModel = mainViewModel;
 
-
         this.setPadding(new Insets(16, 16, 12, 16));
 
+        mainViewModel.advancedForRectangleProperty().bind(advancedModeCheck.selectedProperty());
         // Configuration des données
         catalog.setItems(mainViewModel.getCatalogActions());
         // Pour afficher les nom des actions sans leur valeur
@@ -46,7 +49,6 @@ public class CatalogView extends VBox {
                     this.mainViewModel.catalogIndexProperty().setValue(newValue.intValue());
                 });
 
-
-        this.getChildren().addAll(catalogTitle, catalog, addButton);
+        this.getChildren().addAll(catalogTitle, catalog, addButton, advancedModeCheck);
     }
 }

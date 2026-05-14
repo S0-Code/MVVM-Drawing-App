@@ -4,6 +4,7 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.*;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import scratch.model.*;
 
 import java.io.File;
@@ -23,12 +24,28 @@ public class MainViewModel {
     private final Sheet sheet;
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
+
     private final StringProperty advancedOrBasic = new SimpleStringProperty("Advanced mode");
 
+    private final BooleanProperty advancedForRectangle = new SimpleBooleanProperty(false);
+
+    private final FilteredList<Action> filteredCatalog;
 
     public MainViewModel(Program choosenActions, Sheet sheet) {
         this.choosenActions = choosenActions;
         this.sheet = sheet;
+
+        // 1. Initialisation de la liste filtrée
+        filteredCatalog = new FilteredList<>(Catalog.getActions());
+
+        // 2. Par défaut, on cache le rectangle
+        filteredCatalog.setPredicate(action -> action.getType() != Type.DRAW_RECTANGLE);
+
+        // 3. On écoute la CheckBox du Rectangle !
+        advancedForRectangle.addListener((obs, oldVal, isAdvanced) -> {
+            updateCatalogFilter();
+        });
+
         addListeners();
     }
 
@@ -218,7 +235,7 @@ public class MainViewModel {
     }
 
     public ObservableList<Action> getCatalogActions() {
-        return Catalog.getActions();
+        return filteredCatalog;
     }
 
     public ObservableList<Action> getChoosenActions() {
@@ -269,8 +286,22 @@ public class MainViewModel {
         }
     }
 
-    public void advancedMode(){
 
+    private void updateCatalogFilter() {
+        filteredCatalog.setPredicate(action -> {
+            // Si c'est un rectangle ET que la case n'est pas cochée -> On cache
+            if (action.getType() == Type.DRAW_RECTANGLE && !advancedForRectangle.get()) {
+                return false;
+            }
+
+            // Pour tout le reste (Avancer, Tourner, etc.), on affiche
+            return true;
+        });
+    }
+
+    // Le getter pour que la Vue puisse faire le .bind()
+    public BooleanProperty advancedForRectangleProperty() {
+        return advancedForRectangle;
     }
 
 

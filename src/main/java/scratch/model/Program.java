@@ -118,6 +118,12 @@ public class Program {
                     return false;
                 }
             }
+
+            if (action.getType() == Type.DRAW_RECTANGLE){
+                if (choosenActions.getLast() == action){
+                    return false;
+                }
+            }
         }
 
         // S'il reste des repeats ouverts, le programme est incomplet
@@ -401,14 +407,15 @@ public class Program {
             Action copy = catalogAction.copy();
 
             if (parts.length == 3) {
-                if (type == Type.DRAW_POLYGON){
-                    copy.setValue(parseValue(parts[1].trim()));
-                    copy.setSecondaryValue(parseValue(parts[2].trim()));
-                }else {
+                if (type == Type.VAR_ASSIGNMENT || type == Type.INCREMENT_VARIABLE){
                     // Ex: VAR_ASSIGNMENT;nb;45
                     // Si l'action n'a pas de cible, la méthode est ignorée !
                     copy.setTargetVariableName(parts[1].trim());
                     copy.setValue(parseValue(parts[2].trim()));
+                }else {
+                    //DRAW...
+                    copy.setValue(parseValue(parts[1].trim()));
+                    copy.setSecondaryValue(parseValue(parts[2].trim()));
                 }
 
             } else if (parts.length == 2) {
