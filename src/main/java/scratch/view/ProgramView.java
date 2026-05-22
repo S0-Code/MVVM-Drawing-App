@@ -161,6 +161,15 @@ public class ProgramView extends VBox {
                 );
                 break;
 
+            case TELEPORTATION:
+                detailContent.getChildren().addAll(
+                        new Label("Teleporter vers (x,y) "),
+                        createValueFieldWithButtons(selectedAction, index),
+                        new Label(", "),
+                        createSecondaryValueFieldWithButtons(selectedAction, index)
+                );
+                break;
+
             case MOVE_FORWARD:
             case TURN_LEFT:
             case TURN_RIGHT:

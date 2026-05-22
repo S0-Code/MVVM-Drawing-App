@@ -46,12 +46,15 @@ public class SheetView extends VBox {
 
     private final HBox buttonBoxRight = new HBox(10);
 
+    CheckBox teleportCheck = new CheckBox("Afficher les téléportations");
+
     public SheetView(MainViewModel mainViewModel) {
         super(10);
         this.mainViewModel = mainViewModel;
 
         configRight();
         configVariablesTable();
+        configTeleportation();
         configRadioButtons();
         configTimeline();
         configActions();
@@ -79,6 +82,7 @@ public class SheetView extends VBox {
                 sheetTitle,
                 canvasContainer,
                 infoBox,          // L'encadré juste sous le canvas
+                teleportCheck,
                 radioBox,         // Les boutons radio
                 buttonBoxRight,   // Les boutons Charger/Exécuter
                 speedSlider       // Le slider tout en bas
@@ -99,6 +103,10 @@ public class SheetView extends VBox {
         drawGrid();
 
         mainViewModel.getLines().addListener((InvalidationListener) change -> {
+            drawGrid();
+        });
+
+        mainViewModel.getLinesDashes().addListener((InvalidationListener) change -> {
             drawGrid();
         });
 
@@ -141,6 +149,14 @@ public class SheetView extends VBox {
         variablesTable.setItems((ObservableList) mainViewModel.getMemoryVariables());
 
 
+    }
+
+    private void configTeleportation() {
+        mainViewModel.showTeleportationProperty().bind(teleportCheck.selectedProperty());
+
+        mainViewModel.showTeleportationProperty().addListener((obs, oldVal, newVal) -> {
+            drawGrid();
+        });
     }
 
     private void configRadioButtons() {
@@ -237,6 +253,17 @@ public class SheetView extends VBox {
             gc.setLineWidth(2);
             gc.strokeLine(coordinates[0], coordinates[1], coordinates[2], coordinates[3]);
         }
+
+        if (mainViewModel.showTeleportationProperty().get()) {
+            gc.setStroke(Color.GRAY);
+            gc.setLineDashes(10);
+            for (Line dashLine : mainViewModel.getLinesDashes()) {
+                double[] coordinates = dashLine.getCoordinates();
+                gc.strokeLine(coordinates[0], coordinates[1], coordinates[2], coordinates[3]);
+            }
+            gc.setLineDashes(0);
+        }
+
     }
 
     private void drawCursor(double x, double y, double angle) {

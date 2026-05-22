@@ -25,10 +25,11 @@ public class MainViewModel {
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
 
-    private final BooleanProperty advancedForPolygon = new SimpleBooleanProperty(false);
     private final StringProperty advancedOrBasic = new SimpleStringProperty("Advanced mode");
-
+    private final BooleanProperty advancedForPolygon = new SimpleBooleanProperty(false);
     private final BooleanProperty advancedForRectangle = new SimpleBooleanProperty(false);
+    private final BooleanProperty showTeleportation = new SimpleBooleanProperty(false);
+
 
     private final FilteredList<Action> filteredCatalog;
 
@@ -154,10 +155,18 @@ public class MainViewModel {
     }
 
     public void addAction() {
-        int idx = catalogIndex.get();
+        int filteredIdx = catalogIndex.get();
+
+        Action selectedAction = getCatalogActions().get(filteredIdx);
+
+        int realCatalogIndex = Catalog.getActions().indexOf(selectedAction);
+
         int insertPos = choosenIndex.get();
-        if (insertPos == -1) insertPos = choosenActions.getchoosenActions().size()-1;
-        choosenActions.addAction(idx, insertPos);
+        if (insertPos == -1) {
+            insertPos = choosenActions.getchoosenActions().size() - 1;
+        }
+
+        choosenActions.addAction(realCatalogIndex, insertPos);
     }
 
     public void upAction() {
@@ -327,6 +336,13 @@ public class MainViewModel {
         }
     }
 
+    public BooleanProperty showTeleportationProperty() {
+        return showTeleportation;
+    }
+
+    public ObservableList<Line> getLinesDashes() {
+        return sheet.getLinesDashes();
+    }
 
     public void updateValue(int index, VariableOrLitteral newValue) {
         choosenActions.updateActionValue(index, newValue);

@@ -8,6 +8,9 @@ public class Pen {
 
     private final BooleanProperty penIsDown = new SimpleBooleanProperty(true);
 
+    private final BooleanProperty isTeleporting = new SimpleBooleanProperty(false);
+
+
     public Point getPosition() {
         return position.get();
     }
@@ -16,7 +19,9 @@ public class Pen {
     public ReadOnlyDoubleProperty getY() { return getPosition().getY(); }
 
 
-
+    public ReadOnlyBooleanProperty isTeleportingProperty() {
+        return isTeleporting;
+    }
 
     public void setPosition(Point position) {
         this.position.set(position);
@@ -53,6 +58,12 @@ public class Pen {
     public void penDown(){
 
         penIsDown.set(true);
+    }
+
+    public void teleportTo(Point point) {
+        isTeleporting.set(true);
+        setPosition(point);
+        isTeleporting.set(false);
     }
 
 

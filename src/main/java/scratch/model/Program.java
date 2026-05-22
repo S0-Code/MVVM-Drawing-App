@@ -104,6 +104,10 @@ public class Program {
                     return false;
                 }
 
+                if (loopContainsTeleportation(index, endIndex)){
+                    return false;
+                }
+
                 loopDepth++;
             } else if (action.closesRepeatBlock()) {
                 // Un END_REPEAT sans ouverture correspondante rend la structure invalide
@@ -215,6 +219,18 @@ public class Program {
             Action action = choosenActions.get(i);
 
             if (modifiesVariable(action, varName)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean loopContainsTeleportation(int startIndex, int endIndex) {
+        for (int i = startIndex + 1; i < endIndex; i++) {
+            Action action = choosenActions.get(i);
+
+            if (action.getType() == Type.TELEPORTATION) {
                 return true;
             }
         }
@@ -413,7 +429,7 @@ public class Program {
                     copy.setTargetVariableName(parts[1].trim());
                     copy.setValue(parseValue(parts[2].trim()));
                 }else {
-                    //DRAW...
+                    //DRAW... ou TELEPORTATION
                     copy.setValue(parseValue(parts[1].trim()));
                     copy.setSecondaryValue(parseValue(parts[2].trim()));
                 }
@@ -467,7 +483,7 @@ public class Program {
         // 3. VarDeclaration utilise sa Cible (Target) !
         else if (type == Type.VAR_DECLARATION) {
             return type.name() + ";" + action.getTargetVariableName();
-        } else if (type == Type.DRAW_POLYGON) {
+        } else if (type == Type.DRAW_POLYGON || type == Type.DRAW_RECTANGLE || type == Type.TELEPORTATION) {
             VariableOrLitteral value = action.valueProperty().get();
             VariableOrLitteral secondValue = action.secondaryValueProperty().get();
             return type.name() + ";" + value +";" + secondValue;
