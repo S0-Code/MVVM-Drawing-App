@@ -11,5 +11,6 @@ public enum Type {
     INCREMENT_VARIABLE,
     REPEAT,
     END_REPEAT,
-    DRAW_POLYGON
+    DRAW_POLYGON,
+    DRAW_RECTANGLE
 }

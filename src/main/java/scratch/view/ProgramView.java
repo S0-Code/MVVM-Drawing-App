@@ -152,6 +152,15 @@ public class ProgramView extends VBox {
                 );
                 break;
 
+            case DRAW_RECTANGLE:
+                detailContent.getChildren().addAll(
+                        new Label("Affiche un rectangle de hauteur "),
+                        createValueFieldWithButtons(selectedAction, index),
+                        new Label("Largeur"),
+                        createSecondaryValueFieldWithButtons(selectedAction, index)
+                );
+                break;
+
             case MOVE_FORWARD:
             case TURN_LEFT:
             case TURN_RIGHT:

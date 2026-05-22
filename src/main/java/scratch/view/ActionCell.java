@@ -60,6 +60,8 @@ public class ActionCell extends ListCell<Action> {
                 setTextFill(Color.GREEN);
             } else if (item.getType().equals(Type.DRAW_POLYGON)) {
                 setTextFill(Color.GOLD);
+            } else if (item.getType().equals(Type.DRAW_RECTANGLE)) {
+                setTextFill(Color.PURPLE);
             } else {
                 // S'applique aux Répéter, Fin Répéter, et Déclarations/Assignations
                 setTextFill(Color.TURQUOISE);
