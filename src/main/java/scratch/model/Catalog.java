@@ -17,6 +17,7 @@ public class Catalog {
              new EndRepeat(pen),
              new PenUpAction(pen),
              new PenDownAction(pen),
+             new Teleportation(pen),
              new DrawPolygon(pen),
              new DrawRectangle(pen)
      );
