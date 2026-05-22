@@ -25,6 +25,7 @@ public class MainViewModel {
     private final StringProperty loadOrReset = new SimpleStringProperty("Charger");
     private final StringProperty executeOrNext = new SimpleStringProperty("Exécuter");
 
+    private final BooleanProperty advancedForPolygon = new SimpleBooleanProperty(false);
     private final StringProperty advancedOrBasic = new SimpleStringProperty("Advanced mode");
 
     private final BooleanProperty advancedForRectangle = new SimpleBooleanProperty(false);
@@ -38,13 +39,16 @@ public class MainViewModel {
         // 1. Initialisation de la liste filtrée
         filteredCatalog = new FilteredList<>(Catalog.getActions());
 
-        // 2. Par défaut, on cache le rectangle
-        filteredCatalog.setPredicate(action -> action.getType() != Type.DRAW_RECTANGLE);
-
-        // 3. On écoute la CheckBox du Rectangle !
+        // 2. On écoute la CheckBox du Polygone et Rectangle !
+        advancedForPolygon.addListener((obs, oldVal, isAdvanced) -> {
+            updateCatalogFilter();
+        });
         advancedForRectangle.addListener((obs, oldVal, isAdvanced) -> {
             updateCatalogFilter();
         });
+
+        // 3. Par défaut, Mode Basic
+        updateCatalogFilter();
 
         addListeners();
     }
@@ -289,12 +293,15 @@ public class MainViewModel {
 
     private void updateCatalogFilter() {
         filteredCatalog.setPredicate(action -> {
-            // Si c'est un rectangle ET que la case n'est pas cochée -> On cache
+            // Si c'est un Rectangle et que sa case n'est pas cochée -> caché
             if (action.getType() == Type.DRAW_RECTANGLE && !advancedForRectangle.get()) {
                 return false;
             }
-
-            // Pour tout le reste (Avancer, Tourner, etc.), on affiche
+            // Si c'est un Polygone et que son menu n'est pas activé -> caché
+            if (action.getType() == Type.DRAW_POLYGON && !advancedForPolygon.get()) {
+                return false;
+            }
+            // Pour tout le reste, on affiche
             return true;
         });
     }
@@ -302,6 +309,22 @@ public class MainViewModel {
     // Le getter pour que la Vue puisse faire le .bind()
     public BooleanProperty advancedForRectangleProperty() {
         return advancedForRectangle;
+    }
+
+    public ReadOnlyStringProperty advancedOrBasicProperty() {
+        return advancedOrBasic;
+    }
+
+    public void togglePolygonAdvancedMode() {
+        // On inverse le booléen du polygone
+        advancedForPolygon.set(!advancedForPolygon.get());
+
+        // On met à jour le texte qui sera affiché dans le menu
+        if (advancedForPolygon.get()) {
+            advancedOrBasic.set("Basic mode");
+        } else {
+            advancedOrBasic.set("Advanced mode");
+        }
     }
 
 
