@@ -22,6 +22,7 @@ public class MainView extends BorderPane {
     public MainView(MainViewModel mainViewModel) {
         this.mainViewModel = mainViewModel;
 
+        advancedItem.textProperty().bind(mainViewModel.advancedOrBasicProperty());
 
         configTop();
 
@@ -56,7 +57,7 @@ public class MainView extends BorderPane {
             }
         });
         advancedItem.setOnAction(e -> {
-
+            mainViewModel.togglePolygonAdvancedMode();
         });
     }
 
